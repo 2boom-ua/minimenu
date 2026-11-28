@@ -52,6 +52,7 @@ A compact menu that appears when you select text on a webpage. It provides quick
 - `clipboardRead`
 - `storage`
 - `contextMenus`
+- `tabs`
 
 ## Project structure
 
@@ -60,8 +61,6 @@ background.js
 minimenu.js
 manifest.json
 icons/
-icons/chrome
-icons/edge
 _locales/
 ```
 

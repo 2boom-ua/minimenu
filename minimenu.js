@@ -90,7 +90,7 @@ function createIconButton(iconPath, altText) {
         background-repeat: no-repeat !important;
         background-position: center !important;
         flex-shrink: 0 !important;
-        color: var(--icon-color) !important;
+        color: var(--text-color) !important;
         cursor: pointer !important;
     `;
     icon.setAttribute('aria-label', altText);
@@ -130,7 +130,7 @@ function createLabeledButton(iconPath, altText, labelText) {
         background-repeat: no-repeat !important;
         background-position: center !important;
         flex-shrink: 0 !important;
-        color: var(--icon-color) !important;
+        color: var(--text-color) !important;
         transform: translateZ(0) !important;
         cursor: pointer !important;
     `;
@@ -143,10 +143,10 @@ function createLabeledButton(iconPath, altText, labelText) {
     label.style.cssText = `
         all: initial !important;
         display: inline !important;
-        font-size: 13.5px !important;
+        font-size: 14px !important;
         font-family: "Segoe UI Variable", "Segoe UI", sans-serif !important;
         font-weight: 400 !important;
-        color: var(--icon-color) !important;
+        color: var(--text-color) !important;
         white-space: nowrap !important;
         background: transparent !important;
         border: none !important;
@@ -393,10 +393,14 @@ function showTooltip(message) {
         font-size: 14px !important;
         font-family: "Segoe UI Variable", "Segoe UI", sans-serif !important;
         font-weight: 400 !important;
-        color: var(--icon-color) !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+        color: var(--text-color) !important;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.17) !important;
         z-index: 2147483647 !important;
         pointer-events: none !important;
+        white-space: nowrap !important;
         opacity: 0 !important;
         transition: opacity 0.2s ease !important;
     `;
@@ -442,6 +446,26 @@ function handleSearchAction() {
     }, function(response) {});
 }
 
+function handleMarkdownCopyAction() {
+    if (!selectedText) return;
+    const text = selectedText;
+    const url = window.location.href;
+    removePopup();
+
+    const selection = window.getSelection();
+    if (selection) {
+        selection.removeAllRanges();
+    }
+
+    const markdown = `[${text}](${url})`;
+    navigator.clipboard.writeText(markdown).then(function() {
+        var message = getMessage('copied_markdown') || 'Copied as Markdown!';
+        showTooltip(message);
+    }).catch(function(err) {
+        console.error('[MiniMenu] Markdown copy error:', err);
+    });
+}
+
 function handleShareAction() {
     if (!selectedText) return;
     const text = selectedText;
@@ -463,6 +487,14 @@ function handleShareAction() {
             if (error.name !== 'AbortError') {
                 console.error('[MiniMenu] Share error:', error);
             }
+        });
+    } else {
+        const markdown = `[${text}](${url})`;
+        navigator.clipboard.writeText(markdown).then(function() {
+            var message = getMessage('copied_markdown') || 'Copied as Markdown!';
+            showTooltip(message);
+        }).catch(function(err) {
+            console.error('[MiniMenu] Markdown copy error:', err);
         });
     }
 }
@@ -498,19 +530,21 @@ function injectStyles() {
     const style = document.createElement('style');
     style.id = styleId;
     style.textContent = `
-        :root {
+    :root {
             --bg-popup: #ffffff;
-            --border-popup: #d5d5d5;
+            --border-popup: #ececec;
             --bg-btn-hover: #e5e5e5;
-            --icon-color: #3d3d3d;
+            --divider-color: #dcdcdc;
+            --text-color: #3d3d3d;
         }
 
         @media (prefers-color-scheme: dark) {
             :root {
                 --bg-popup: #1f1f1f;
-                --border-popup: #3a3a3a;
+                --border-popup: #262626;
                 --bg-btn-hover: #404040;
-                --icon-color: #d8d8d8;
+                --divider-color: #383838;
+                --text-color: #d8d8d8;
             }
         }
 
@@ -532,7 +566,9 @@ function injectStyles() {
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.17) !important;
             z-index: 2147483647 !important;
             pointer-events: auto !important;
+            /*
             transition: background 0.2s, border-color 0.2s !important;
+            */
         }
         
         @media (prefers-color-scheme: dark) {
@@ -565,38 +601,7 @@ function injectStyles() {
             box-shadow: none !important;
             flex-shrink: 0 !important;
         }
-
-        .menu-icon {
-            display: inline-block !important;
-            background-size: contain !important;
-            background-repeat: no-repeat !important;
-            background-position: center !important;
-            flex-shrink: 0 !important;
-        }
-
-        .icon-wrapper {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            flex-shrink: 0 !important;
-        }
-
-        .btn-label {
-            display: inline !important;
-            font-family: "Segoe UI Variable", "Segoe UI", sans-serif !important;
-            font-weight: 400 !important;
-            color: var(--icon-color) !important;
-            white-space: nowrap !important;
-            background: transparent !important;
-            border: none !important;
-            padding: 0 !important;
-            margin: 0 !important;
-            box-shadow: none !important;
-            text-shadow: none !important;
-            line-height: 1.0 !important;
-            letter-spacing: normal !important;
-            text-transform: none !important;
-        }
+        
 
         .menu-state {
             display: flex !important;
@@ -616,7 +621,7 @@ function injectStyles() {
 
         .text-mini-menu:not(.horizontal) {
             flex-direction: column !important;
-            gap: 6px !important;
+            gap: 12px !important;
         }
 
         .text-mini-menu:not(.horizontal) .menu-state {
@@ -636,10 +641,6 @@ function injectStyles() {
             height: 18px !important;
         }
 
-        .text-mini-menu:not(.horizontal) .btn-label {
-            font-size: 13.5px !important;
-        }
-
         .text-mini-menu:not(.horizontal):hover .default-state {
             display: none !important;
         }
@@ -654,7 +655,7 @@ function injectStyles() {
 
         .text-mini-menu.horizontal {
             flex-direction: row !important;
-            gap: 2px !important;
+            gap: 12px !important;
         }
 
         .text-mini-menu.horizontal .menu-state {
@@ -682,12 +683,8 @@ function injectStyles() {
 
         .text-mini-menu.horizontal .menu-icon,
         .text-mini-menu.horizontal .icon-wrapper {
-            width: 16px !important;
-            height: 16px !important;
-        }
-
-        .text-mini-menu.horizontal .btn-label {
-            font-size: 12.5px !important;
+            width: 17px !important;
+            height: 17px !important;
         }
 
         /* =========================================
@@ -699,7 +696,7 @@ function injectStyles() {
             width: 1px !important;
             height: 16px !important;
             align-self: center !important;
-            background-color: var(--border-popup) !important;
+            background-color: var(--divider-color) !important;
             margin: 0 2px !important;
             flex-shrink: 0 !important;
         }
@@ -1147,18 +1144,38 @@ async function createPopup() {
             const searchBtn = createLabeledButton(ICON_PATH + 'search.svg', searchLabel, searchLabel);
             defaultState.appendChild(searchBtn);
 
-            if (typeof navigator.share === 'function') {
-                const divNonEditable2 = document.createElement('div');
-                divNonEditable2.className = 'menu-divider';
-                defaultState.appendChild(divNonEditable2);
+            const divNonEditable2 = document.createElement('div');
+            divNonEditable2.className = 'menu-divider';
+            defaultState.appendChild(divNonEditable2);
 
-                const shareBtn = createLabeledButton(ICON_PATH + 'share.svg', shareLabel, shareLabel);
-                defaultState.appendChild(shareBtn);
-                shareBtn.addEventListener('click', function(e) {
-                    e.stopPropagation();
+            const shareBtn = createLabeledButton(ICON_PATH + 'share.svg', shareLabel, shareLabel);
+            defaultState.appendChild(shareBtn);
+
+            shareBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                handleShareAction();
+            });
+
+            shareBtn.addEventListener('mousedown', function(e) {
+                if (e.button !== 0) return;
+                isCopyLongPress = false; // reuse flag
+                copyLongPressTimer = setTimeout(function() {
+                    isCopyLongPress = true;
+                    handleMarkdownCopyAction();
+                }, 500);
+            });
+
+            shareBtn.addEventListener('mouseup', function(e) {
+                if (e.button !== 0) return;
+                clearTimeout(copyLongPressTimer);
+                if (!isCopyLongPress) {
                     handleShareAction();
-                });
-            }
+                }
+            });
+
+            shareBtn.addEventListener('mouseleave', function() {
+                clearTimeout(copyLongPressTimer);
+            });
 
             copyBtn.addEventListener('click', function(e) {
                 e.stopPropagation();
@@ -1193,15 +1210,11 @@ async function createPopup() {
 
         } else {
             // Vertical: icon only + hover with text
-            let shareBtnDefault = null;
-            let shareBtnHover = null;
-            if (typeof navigator.share === 'function') {
-                shareBtnDefault = createIconButton(ICON_PATH + 'share.svg', shareLabel);
-                defaultState.appendChild(shareBtnDefault);
+            const shareBtnDefault = createIconButton(ICON_PATH + 'share.svg', shareLabel);
+            defaultState.appendChild(shareBtnDefault);
 
-                shareBtnHover = createLabeledButton(ICON_PATH + 'share.svg', shareLabel, shareLabel);
-                hoverState.appendChild(shareBtnHover);
-            }
+            const shareBtnHover = createLabeledButton(ICON_PATH + 'share.svg', shareLabel, shareLabel);
+            hoverState.appendChild(shareBtnHover);
 
             const copyBtnDefault = createIconButton(ICON_PATH + 'copy.svg', copyLabel);
             defaultState.appendChild(copyBtnDefault);
@@ -1215,19 +1228,57 @@ async function createPopup() {
             const searchBtnHover = createLabeledButton(ICON_PATH + 'search.svg', searchLabel, searchLabel);
             hoverState.appendChild(searchBtnHover);
 
-            if (shareBtnDefault) {
-                shareBtnDefault.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    handleShareAction();
-                });
-            }
+            shareBtnDefault.addEventListener('click', function(e) {
+                e.stopPropagation();
+                handleShareAction();
+            });
 
-            if (shareBtnHover) {
-                shareBtnHover.addEventListener('click', function(e) {
-                    e.stopPropagation();
+            shareBtnDefault.addEventListener('mousedown', function(e) {
+                if (e.button !== 0) return;
+                isCopyLongPress = false;
+                copyLongPressTimer = setTimeout(function() {
+                    isCopyLongPress = true;
+                    handleMarkdownCopyAction();
+                }, 500);
+            });
+
+            shareBtnDefault.addEventListener('mouseup', function(e) {
+                if (e.button !== 0) return;
+                clearTimeout(copyLongPressTimer);
+                if (!isCopyLongPress) {
                     handleShareAction();
-                });
-            }
+                }
+            });
+
+            shareBtnDefault.addEventListener('mouseleave', function() {
+                clearTimeout(copyLongPressTimer);
+            });
+
+            shareBtnHover.addEventListener('click', function(e) {
+                e.stopPropagation();
+                handleShareAction();
+            });
+
+            shareBtnHover.addEventListener('mousedown', function(e) {
+                if (e.button !== 0) return;
+                isCopyLongPress = false;
+                copyLongPressTimer = setTimeout(function() {
+                    isCopyLongPress = true;
+                    handleMarkdownCopyAction();
+                }, 500);
+            });
+
+            shareBtnHover.addEventListener('mouseup', function(e) {
+                if (e.button !== 0) return;
+                clearTimeout(copyLongPressTimer);
+                if (!isCopyLongPress) {
+                    handleShareAction();
+                }
+            });
+
+            shareBtnHover.addEventListener('mouseleave', function() {
+                clearTimeout(copyLongPressTimer);
+            });
 
             copyBtnDefault.addEventListener('click', function(e) {
                 e.stopPropagation();
@@ -1330,9 +1381,9 @@ function removePopup() {
         popupTimer = null;
     }
 
-    if (popup) {
-        popup.style.opacity = '0';
-    }
+    //if (popup) {
+    //    popup.style.opacity = '0';
+    //}
 
     // Save position before destroying
     var savedPosition = lastPopupPosition;

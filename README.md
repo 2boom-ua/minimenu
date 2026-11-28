@@ -23,6 +23,7 @@ A compact menu that appears when you select text on a webpage. It provides quick
 - **Switch between vertical and horizontal menu layout** — choose your preferred popup style via context menu.
 - **Long press on Copy button** — performs "clean copy": pasted text is automatically stripped of extra line breaks, empty lines, and leading/trailing spaces, merging soft-wrapped lines into a single paragraph while preserving intentional paragraph breaks (sentence endings, list markers, quoted text).
 - **Long press on Share button** — copies selected text as a Markdown link (`[text](url)`) to the clipboard.
+- **Localized interface** — available in 10 languages: English, Ukrainian, Russian, Polish, German, French, Spanish, Italian, Simplified Chinese, and Traditional Chinese.
 
 ## Supported content
 

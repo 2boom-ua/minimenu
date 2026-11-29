@@ -119,6 +119,11 @@ function createLabeledButton(iconPath, altText, labelText) {
         align-items: center !important;
         justify-content: center !important;
         flex-shrink: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
     `;
 
     const icon = document.createElement('span');
@@ -535,7 +540,7 @@ function injectStyles() {
             --border-popup: #ececec;
             --bg-btn-hover: #e5e5e5;
             --divider-color: #dcdcdc;
-            --text-color: #3d3d3d;
+            --text-color: #242424;
         }
 
         @media (prefers-color-scheme: dark) {
@@ -544,7 +549,7 @@ function injectStyles() {
                 --border-popup: #262626;
                 --bg-btn-hover: #404040;
                 --divider-color: #383838;
-                --text-color: #d8d8d8;
+                --text-color: #fafafa;
             }
         }
 
@@ -563,17 +568,14 @@ function injectStyles() {
             border: 1px solid var(--border-popup) !important;
             border-radius: 12px !important;
             padding: 4px 4px !important;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.17) !important;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.30) !important;
             z-index: 2147483647 !important;
             pointer-events: auto !important;
-            /*
-            transition: background 0.2s, border-color 0.2s !important;
-            */
         }
         
         @media (prefers-color-scheme: dark) {
             .text-mini-menu {
-                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8),
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8),
                             0 0 0 1px rgba(255, 255, 255, 0.1) !important;
             }
         }
@@ -720,7 +722,7 @@ function calculatePopupPosition(rects) {
     const popupWidth = popup ? popup.offsetWidth : 150;
     const popupHeight = popup ? popup.offsetHeight : 120;
 
-    const gap = 6;
+    const gap = 8;
     const padding = 5;
 
     const firstCenterX = firstRect.left + firstRect.width / 2;

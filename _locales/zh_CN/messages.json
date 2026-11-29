@@ -37,5 +37,8 @@
   },
   "copied_clean": {
     "message": "已复制（已清理）！"
+  },
+  "copied_markdown": {
+    "message": "已复制为 Markdown！"
   }
 }

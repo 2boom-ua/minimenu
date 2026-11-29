@@ -37,5 +37,8 @@
   },
   "copied_clean": {
     "message": "Kopiert (sauber)!"
-  }
+  },
+  "copied_markdown": {
+    "message": "Als Markdown kopiert!"
+  }  
 }

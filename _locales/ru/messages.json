@@ -37,5 +37,8 @@
   },
   "copied_clean": {
     "message": "Скопировано (без форматирования)!"
-  }
+  },
+  "copied_markdown": {
+    "message": "Скопировано как Markdown!"
+  }  
 }

@@ -40,5 +40,11 @@
   },
   "copied_markdown": {
     "message": "Skopiowano jako Markdown!"
+  },
+  "invert_theme": {
+    "message": "Odwróć motyw"
+  },
+  "use_system_theme": {
+    "message": "Motyw systemowy"
   }  
 }

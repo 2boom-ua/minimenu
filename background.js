@@ -12,6 +12,8 @@ const MENU_ID_LAYOUT = 'toggle_layout';
 const STORAGE_KEY = 'disabledSites';
 const EDITABLE_DISABLED_KEY = 'disabledEditableSites';
 const LAYOUT_KEY = 'horizontalLayout';
+const MENU_ID_THEME = 'toggle_theme';
+const THEME_KEY = 'invertTheme';
 
 // Helper: get hostname without www.
 function getHostname(url) {
@@ -179,6 +181,22 @@ function createOrUpdateLayoutMenu() {
   });
 }
 
+// [ADDED] Create or update theme menu title
+function createOrUpdateThemeMenu() {
+  getSyncedValue(THEME_KEY, false).then(function(isInverted) {
+    const actionKey = isInverted ? 'use_system_theme' : 'invert_theme';
+    const title = chrome.i18n.getMessage(actionKey) || (isInverted ? 'Use system theme' : 'Invert theme');
+    
+    chrome.contextMenus.update(MENU_ID_THEME, {
+      title: title
+    }, function() {
+      if (chrome.runtime.lastError) {
+        // Menu may not exist yet
+      }
+    });
+  });
+}
+
 // Initialize menu when service worker starts
 function initializeMenu() {
   const parentTitle = chrome.i18n.getMessage('menu_title') || 'Text Mini Menu';
@@ -237,6 +255,22 @@ function createAllChildMenus() {
       const title = chrome.i18n.getMessage(actionKey) || (isHorizontal ? 'Switch to vertical layout' : 'Switch to horizontal layout');
       chrome.contextMenus.create({
         id: MENU_ID_LAYOUT,
+        parentId: MENU_ID,
+        title: title,
+        contexts: ['page', 'selection', 'editable', 'frame']
+      }, function() {
+        if (chrome.runtime.lastError) {
+          // Menu may already exist
+        }
+      });
+    });
+
+    // [ADDED] Theme toggle menu
+    getSyncedValue(THEME_KEY, false).then(function(isInverted) {
+      const actionKey = isInverted ? 'use_system_theme' : 'invert_theme';
+      const title = chrome.i18n.getMessage(actionKey) || (isInverted ? 'Use system theme' : 'Invert theme');
+      chrome.contextMenus.create({
+        id: MENU_ID_THEME,
         parentId: MENU_ID,
         title: title,
         contexts: ['page', 'selection', 'editable', 'frame']
@@ -333,6 +367,16 @@ function handleMenuClick(info, tab) {
     });
     return;
   }
+
+  // [ADDED] Handle theme toggle
+  if (info.menuItemId === MENU_ID_THEME) {
+    getSyncedValue(THEME_KEY, false).then(function(isInverted) {
+      setSyncedValue(THEME_KEY, !isInverted).then(function() {
+        createOrUpdateThemeMenu();
+      });
+    });
+    return;
+  }
 }
 
 // Handle tab updates to refresh menu title
@@ -393,6 +437,10 @@ function handleStorageChanged(changes, namespace) {
     }
     if (changes[LAYOUT_KEY]) {
       createOrUpdateLayoutMenu();
+    }
+    // [ADDED]
+    if (changes[THEME_KEY]) {
+      createOrUpdateThemeMenu();
     }
   }
 }

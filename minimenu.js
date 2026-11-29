@@ -29,8 +29,25 @@ let popupBuiltForHorizontal = null;
 const STORAGE_KEY = 'disabledSites';
 const EDITABLE_DISABLED_KEY = 'disabledEditableSites';
 const LAYOUT_KEY = 'horizontalLayout';
+const THEME_KEY = 'invertTheme';
 
 const ICON_PATH = 'icons/'
+const iconCache = {}; // [ADDED]
+let currentIconMode = 'light'; // [ADDED]
+
+// [ADDED]
+function preloadIcons() {
+    const icons = ['copy.svg', 'cut.svg', 'paste.svg', 'search.svg', 'share.svg'];
+    icons.forEach(function(iconName) {
+        const url = chrome.runtime.getURL(ICON_PATH + iconName);
+        fetch(url)
+            .then(function(res) { return res.text(); })
+            .then(function(text) {
+                iconCache[iconName] = text;
+            })
+            .catch(function() {});
+    });
+}
 
 function getCurrentHostname() {
     try {
@@ -50,6 +67,23 @@ function getLayoutFromStorage(callback) {
     });
 }
 
+// [ADDED] Listen for system theme changes
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function() {
+    if (!isExtensionContextValid()) return;
+    getSyncedValue(THEME_KEY, false).then(function(isInverted) {
+        const isDarkSystem = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        currentIconMode = (isDarkSystem && !isInverted) || (!isDarkSystem && isInverted) ? 'dark' : 'light';
+        
+        const oldStyle = document.getElementById('text-mini-menu-styles');
+        if (oldStyle) oldStyle.remove();
+
+        if (popup) {
+            removePopup();
+            if (selectedText) updateSelectionPopup();
+        }
+    });
+});
+
 function getMessage(key) {
     try {
         return chrome.i18n.getMessage(key) || key;
@@ -65,7 +99,21 @@ function getIconUrl(iconName) {
     }
 
     try {
-        return chrome.runtime.getURL(iconName);
+        const fileName = iconName.replace(ICON_PATH, '');
+        
+        if (!iconCache[fileName]) {
+            return chrome.runtime.getURL(iconName);
+        }
+
+        let svgText = iconCache[fileName];
+        
+        // Always replace #242424 with the target color
+        const targetColor = (currentIconMode === 'dark') ? '#fafafa' : '#242424';
+        svgText = svgText.replace(/#242424/gi, targetColor);
+
+        const encoded = encodeURIComponent(svgText).replace(/'/g, '%27').replace(/"/g, '%22');
+        return `data:image/svg+xml;charset=utf-8,${encoded}`;
+
     } catch (e) {
         removePopup();
         return '';
@@ -385,9 +433,15 @@ function handleCleanCopyAction() {
     showTooltip(message);
 }
 
-function showTooltip(message) {
+async function showTooltip(message) {
     var tooltip = document.createElement('div');
     tooltip.className = 'copy-tooltip';
+    
+    // [ADDED] Apply inverted theme to tooltip if needed
+    const isInverted = await getSyncedValue(THEME_KEY, false);
+    if (isInverted) {
+        tooltip.classList.add('inverted');
+    }
     tooltip.textContent = message;
     tooltip.style.cssText = `
         position: fixed !important;
@@ -553,6 +607,40 @@ function injectStyles() {
             }
         }
 
+        /* [ADDED] Inverted theme */
+        #text-mini-menu.inverted {
+            --bg-popup: #1f1f1f;
+            --border-popup: #262626;
+            --bg-btn-hover: #404040;
+            --divider-color: #383838;
+            --text-color: #fafafa;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            #text-mini-menu.inverted {
+                --bg-popup: #ffffff;
+                --border-popup: #ececec;
+                --bg-btn-hover: #e5e5e5;
+                --divider-color: #dcdcdc;
+                --text-color: #242424;
+            }
+        }
+        
+        /* [ADDED] Tooltip inverted theme */
+        .copy-tooltip.inverted {
+            --bg-popup: #1f1f1f;
+            --border-popup: #262626;
+            --text-color: #fafafa;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .copy-tooltip.inverted {
+                --bg-popup: #ffffff;
+                --border-popup: #ececec;
+                --text-color: #242424;
+            }
+        }
+
         #text-mini-menu, #text-mini-menu * {
             box-sizing: border-box !important;
         }
@@ -572,11 +660,21 @@ function injectStyles() {
             z-index: 2147483647 !important;
             pointer-events: auto !important;
         }
+
+        /* Inverted in light system mode (menu becomes dark) */
+        .text-mini-menu.inverted {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8),
+                        0 0 0 1px rgba(255, 255, 255, 0.1) !important;
+        }
         
         @media (prefers-color-scheme: dark) {
             .text-mini-menu {
-                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8),
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8),
                             0 0 0 1px rgba(255, 255, 255, 0.1) !important;
+            }
+            /* Inverted in dark system mode (menu becomes light) */
+            .text-mini-menu.inverted {
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.30) !important;
             }
         }
 
@@ -953,6 +1051,15 @@ async function createPopup() {
     if (isHorizontalLayout) {
         popup.classList.add('horizontal');
     }
+
+    const isInverted = await getSyncedValue(THEME_KEY, false);
+    if (isInverted) {
+        popup.classList.add('inverted');
+    }
+
+    // [ADDED] Determine which icon color to use
+    const isDarkSystem = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    currentIconMode = (isDarkSystem && !isInverted) || (!isDarkSystem && isInverted) ? 'dark' : 'light';
 
     const searchLabel = getMessage('search');
     const copyLabel = getMessage('copy');
@@ -1732,6 +1839,21 @@ chrome.storage.onChanged.addListener(function(changes, namespace) {
                 isHorizontalLayout = value;
             });
         }
+        
+        if (changes[THEME_KEY]) {
+            getSyncedValue(THEME_KEY, false).then(function(isInverted) {
+                const isDarkSystem = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                currentIconMode = (isDarkSystem && !isInverted) || (!isDarkSystem && isInverted) ? 'dark' : 'light';
+                
+                const oldStyle = document.getElementById('text-mini-menu-styles');
+                if (oldStyle) oldStyle.remove();
+
+                if (popup) {
+                    removePopup();
+                    if (selectedText) updateSelectionPopup();
+                }
+            });
+        }
     }
 });
 
@@ -1749,3 +1871,5 @@ getLayoutFromStorage(function(value) {
     isHorizontalLayout = value;
     setTimeout(notifyBackground, 100);
 });
+
+preloadIcons(); // [ADDED]

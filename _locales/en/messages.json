@@ -40,5 +40,11 @@
   },
   "copied_markdown": {
     "message": "Copied as Markdown!"
-  }  
+  },
+  "invert_theme": {
+    "message": "Invert theme (Light/Dark)"
+  },
+  "use_system_theme": {
+    "message": "Use system theme"
+  }
 }

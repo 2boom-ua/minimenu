@@ -40,5 +40,11 @@
   },
   "copied_markdown": {
     "message": "已复制为 Markdown！"
-  }
+  },
+  "invert_theme": {
+    "message": "反转主题"
+  },
+  "use_system_theme": {
+    "message": "跟随系统主题"
+  }  
 }

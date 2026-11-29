@@ -40,5 +40,11 @@
   },
   "copied_markdown": {
     "message": "Скопировано как Markdown!"
+  },
+  "invert_theme": {
+    "message": "Инвертировать тему"
+  },
+  "use_system_theme": {
+    "message": "Системная тема"
   }  
 }

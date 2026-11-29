@@ -40,5 +40,11 @@
   },
   "copied_markdown": {
     "message": "Als Markdown kopiert!"
+  },
+  "invert_theme": {
+    "message": "Design umkehren"
+  },
+  "use_system_theme": {
+    "message": "Systemdesign verwenden"
   }  
 }

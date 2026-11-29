@@ -19,6 +19,7 @@ A compact menu that appears when you select text on a webpage. It provides quick
 - **Auto-reposition** on scroll and window resize.
 - **Automatic popup closing** after 10 seconds of inactivity.
 - **Theme-aware** light/dark mode support.
+- **Invert theme** — manually toggle the menu's appearance between light and dark, overriding system preferences.
 - **Disable extension on specific domains** — disable extension on specific sites via context menu.
 - **Switch between vertical and horizontal menu layout** — choose your preferred popup style via context menu.
 - **Long press on Copy button** — performs "clean copy": pasted text is automatically stripped of extra line breaks, empty lines, and leading/trailing spaces, merging soft-wrapped lines into a single paragraph while preserving intentional paragraph breaks (sentence endings, list markers, quoted text).

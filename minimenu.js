@@ -247,10 +247,10 @@ function getInputSelectedText() {
     }
     if (active.isContentEditable) {
         const selection = window.getSelection();
-        return selection ? selection.toString().trim() : '';
+        return selection ? selection.toString() : '';
     }
     const selection = window.getSelection();
-    return selection ? selection.toString().trim() : '';
+    return selection ? selection.toString() : '';
 }
 
 async function getClipboardText() {
@@ -339,29 +339,110 @@ function handleCutAction(event) {
         return;
     }
 
-    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
-        const start = active.selectionStart || 0;
-        const end = active.selectionEnd || 0;
-        const value = active.value;
-        active.value = value.substring(0, start) + value.substring(end);
-        active.selectionStart = start;
-        active.selectionEnd = start;
-        active.dispatchEvent(new Event('input', { bubbles: true }));
-        active.dispatchEvent(new Event('change', { bubbles: true }));
-    } else if (active && active.isContentEditable) {
-        document.execCommand('delete');
+    if (active && typeof active.focus === 'function') {
+        active.focus();   // на випадок, якщо фокус злетів
+    }
+
+    let cut = false;
+    try { cut = document.execCommand('cut'); } catch (e) {}
+
+    if (!cut) {
+        // fallback: твій старий код
+        if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+            const start = active.selectionStart || 0;
+            const end = active.selectionEnd || 0;
+            const value = active.value;
+            active.value = value.substring(0, start) + value.substring(end);
+            active.selectionStart = start;
+            active.selectionEnd = start;
+            active.dispatchEvent(new Event('input', { bubbles: true }));
+            active.dispatchEvent(new Event('change', { bubbles: true }));
+        } else if (active && active.isContentEditable) {
+            document.execCommand('delete');
+        }
+        navigator.clipboard.writeText(text).catch(function(err) {
+            console.error('[MiniMenu] clipboard write error:', err);
+        });
     }
 
     removePopup();
-
     const selection = window.getSelection();
     if (selection) {
         selection.removeAllRanges();
     }
+}
 
-    navigator.clipboard.writeText(text).catch(function(err) {
-        console.error('[MiniMenu] clipboard write error:', err);
-    });
+function getSelectionHtml() {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return '';
+    const div = document.createElement('div');
+    for (let i = 0; i < sel.rangeCount; i++) {
+        div.appendChild(sel.getRangeAt(i).cloneContents());
+    }
+    return div.innerHTML;
+}
+
+
+function execCopyText(text) {
+    let ok = false;
+    const handler = function(e) {
+        e.clipboardData.setData('text/plain', text);
+        e.preventDefault();
+    };
+    document.addEventListener('copy', handler, true);
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.removeEventListener('copy', handler, true);
+    return ok;
+}
+
+// plainOverride === undefined -> копія як Ctrl+C; рядок -> тільки plain (clean/markdown)
+async function copyLikeCtrlC(plainOverride) {
+    if (plainOverride === undefined) {
+        try {
+            if (document.execCommand('copy')) return true;
+        } catch (e) {}
+    } else if (execCopyText(plainOverride)) {
+        return true;
+    }
+
+    const plain = plainOverride !== undefined
+        ? plainOverride
+        : window.getSelection().toString();
+    const html = plainOverride !== undefined ? '' : getSelectionHtml();
+
+    try {
+        if (window.ClipboardItem && navigator.clipboard.write) {
+            const data = { 'text/plain': new Blob([plain], { type: 'text/plain' }) };
+            if (html) data['text/html'] = new Blob([html], { type: 'text/html' });
+            await navigator.clipboard.write([new ClipboardItem(data)]);
+            return true;
+        }
+    } catch (e) {}
+
+    try {
+        await navigator.clipboard.writeText(plain);
+        return true;
+    } catch (e) {
+        console.error('[MiniMenu] copy failed:', e);
+        return false;
+    }
+}
+
+async function copyPlainLikeCtrlC(fallbackText) {
+    let native = false;
+    try { native = document.execCommand('copy'); } catch (e) {}
+
+    if (native) {
+        try {
+            const plain = await navigator.clipboard.readText();
+            if (plain) {
+                await navigator.clipboard.writeText(plain);
+                return true;
+            }
+        } catch (e) {}
+    }
+
+    return copyLikeCtrlC(fallbackText);
 }
 
 function handleCopyAction() {
@@ -369,14 +450,14 @@ function handleCopyAction() {
     if (!text) {
         return;
     }
-    removePopup();
 
-    const selection = window.getSelection();
-    if (selection) {
-        selection.removeAllRanges();
-    }
-
-    navigator.clipboard.writeText(text).catch(function() {});
+    copyLikeCtrlC().then(function() {
+        removePopup();
+        const selection = window.getSelection();
+        if (selection) {
+            selection.removeAllRanges();
+        }
+    });
 }
 
 function cleanText(text) {
@@ -419,18 +500,17 @@ function handleCleanCopyAction() {
     if (!text) {
         return;
     }
-    var cleanedText = cleanText(text);
-    removePopup();
 
-    var selection = window.getSelection();
-    if (selection) {
-        selection.removeAllRanges();
-    }
-
-    navigator.clipboard.writeText(cleanedText).catch(function() {});
-
-    var message = getMessage('copied_clean') || 'Copied (clean)!';
-    showTooltip(message);
+    copyPlainLikeCtrlC(text).then(function(ok) {
+        removePopup();
+        var selection = window.getSelection();
+        if (selection) {
+            selection.removeAllRanges();
+        }
+        if (!ok) return;
+        var message = getMessage('copied_clean') || 'Copied (clean)!';
+        showTooltip(message);
+    });
 }
 
 async function showTooltip(message) {
@@ -1111,6 +1191,7 @@ async function createPopup() {
 
             copyBtn.addEventListener('mousedown', function(e) {
                 if (e.button !== 0) return;
+                e.preventDefault();
                 isCopyLongPress = false;
                 copyLongPressTimer = setTimeout(function() {
                     isCopyLongPress = true;
@@ -1178,6 +1259,7 @@ async function createPopup() {
 
             copyBtnDefault.addEventListener('mousedown', function(e) {
                 if (e.button !== 0) return;
+                e.preventDefault();
                 isCopyLongPress = false;
                 copyLongPressTimer = setTimeout(function() {
                     isCopyLongPress = true;
@@ -1204,6 +1286,7 @@ async function createPopup() {
 
             copyBtnHover.addEventListener('mousedown', function(e) {
                 if (e.button !== 0) return;
+                e.preventDefault();
                 isCopyLongPress = false;
                 copyLongPressTimer = setTimeout(function() {
                     isCopyLongPress = true;
@@ -1293,6 +1376,7 @@ async function createPopup() {
 
             copyBtn.addEventListener('mousedown', function(e) {
                 if (e.button !== 0) return;
+                e.preventDefault();
                 isCopyLongPress = false;
                 copyLongPressTimer = setTimeout(function() {
                     isCopyLongPress = true;
@@ -1396,6 +1480,7 @@ async function createPopup() {
 
             copyBtnDefault.addEventListener('mousedown', function(e) {
                 if (e.button !== 0) return;
+                e.preventDefault();
                 isCopyLongPress = false;
                 copyLongPressTimer = setTimeout(function() {
                     isCopyLongPress = true;
@@ -1422,6 +1507,7 @@ async function createPopup() {
 
             copyBtnHover.addEventListener('mousedown', function(e) {
                 if (e.button !== 0) return;
+                e.preventDefault();
                 isCopyLongPress = false;
                 copyLongPressTimer = setTimeout(function() {
                     isCopyLongPress = true;

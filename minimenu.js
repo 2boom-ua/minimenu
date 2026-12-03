@@ -460,41 +460,6 @@ function handleCopyAction() {
     });
 }
 
-function cleanText(text) {
-    if (!text) return '';
-    var lines = text.split('\n');
-    var cleanedLines = [];
-    var i = 0;
-    while (i < lines.length) {
-        var currentLine = lines[i].trim();
-        if (currentLine.length === 0) {
-            i++;
-            continue;
-        }
-        var nextLine = (i + 1 < lines.length) ? lines[i + 1].trim() : '';
-        var isHardBreak = false;
-        var endsWithPunctuation = /[.!?:…]$/.test(currentLine);
-        var nextStartsWithCapital = /^[A-ZА-ЯЄІЇҐ]/.test(nextLine);
-        var nextStartsWithMarker = /^[\d•\-*]\s/.test(nextLine) || /^\d+\./.test(nextLine);
-        var nextStartsWithQuote = /^["'«»]/.test(nextLine);
-        if (endsWithPunctuation || nextStartsWithCapital || nextStartsWithMarker || nextStartsWithQuote) {
-            isHardBreak = true;
-        }
-        if (nextLine.length > 0 && isHardBreak) {
-            cleanedLines.push(currentLine);
-            i++;
-        } else if (nextLine.length > 0 && !isHardBreak) {
-            var merged = currentLine + ' ' + nextLine;
-            lines[i + 1] = merged;
-            i++;
-        } else {
-            cleanedLines.push(currentLine);
-            i++;
-        }
-    }
-    return cleanedLines.join('\n');
-}
-
 function handleCleanCopyAction() {
     var text = getInputSelectedText();
     if (!text) {
@@ -1192,7 +1157,7 @@ async function createPopup() {
 
             copyBtn.addEventListener('click', function(e) {
                 e.stopPropagation();
-                handleCopyAction();
+                //handleCopyAction();
             });
 
             copyBtn.addEventListener('mousedown', function(e) {
@@ -1260,7 +1225,7 @@ async function createPopup() {
 
             copyBtnDefault.addEventListener('click', function(e) {
                 e.stopPropagation();
-                handleCopyAction();
+                //handleCopyAction();
             });
 
             copyBtnDefault.addEventListener('mousedown', function(e) {
@@ -1287,7 +1252,7 @@ async function createPopup() {
 
             copyBtnHover.addEventListener('click', function(e) {
                 e.stopPropagation();
-                handleCopyAction();
+                //handleCopyAction();
             });
 
             copyBtnHover.addEventListener('mousedown', function(e) {
@@ -1351,7 +1316,7 @@ async function createPopup() {
 
             shareBtn.addEventListener('click', function(e) {
                 e.stopPropagation();
-                handleShareAction();
+                //handleShareAction();
             });
 
             shareBtn.addEventListener('mousedown', function(e) {
@@ -1377,7 +1342,7 @@ async function createPopup() {
 
             copyBtn.addEventListener('click', function(e) {
                 e.stopPropagation();
-                handleCopyAction();
+                //handleCopyAction();
             });
 
             copyBtn.addEventListener('mousedown', function(e) {
@@ -1429,7 +1394,7 @@ async function createPopup() {
 
             shareBtnDefault.addEventListener('click', function(e) {
                 e.stopPropagation();
-                handleShareAction();
+                //handleShareAction();
             });
 
             shareBtnDefault.addEventListener('mousedown', function(e) {
@@ -1455,7 +1420,7 @@ async function createPopup() {
 
             shareBtnHover.addEventListener('click', function(e) {
                 e.stopPropagation();
-                handleShareAction();
+                //handleShareAction();
             });
 
             shareBtnHover.addEventListener('mousedown', function(e) {
@@ -1481,7 +1446,7 @@ async function createPopup() {
 
             copyBtnDefault.addEventListener('click', function(e) {
                 e.stopPropagation();
-                handleCopyAction();
+                //handleCopyAction();
             });
 
             copyBtnDefault.addEventListener('mousedown', function(e) {
@@ -1508,7 +1473,7 @@ async function createPopup() {
 
             copyBtnHover.addEventListener('click', function(e) {
                 e.stopPropagation();
-                handleCopyAction();
+                //handleCopyAction();
             });
 
             copyBtnHover.addEventListener('mousedown', function(e) {

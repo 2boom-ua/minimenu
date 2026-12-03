@@ -781,7 +781,11 @@ function injectStyles() {
             box-shadow: none !important;
             flex-shrink: 0 !important;
         }
-        
+
+        #text-mini-menu .menu-btn {
+            min-width: 0 !important;
+            max-width: none !important;
+        }
 
         .menu-state {
             display: flex !important;
@@ -1099,6 +1103,8 @@ async function updateSelectionPopup() {
         isCreatingPopup = false;
     }
 }
+
+
 
 async function createPopup() {
     if (!isExtensionContextValid()) return;

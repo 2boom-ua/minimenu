@@ -14,6 +14,7 @@ const EDITABLE_DISABLED_KEY = 'disabledEditableSites';
 const LAYOUT_KEY = 'horizontalLayout';
 const MENU_ID_THEME = 'toggle_theme';
 const THEME_KEY = 'invertTheme';
+const MENU_ID_SEPARATOR = 'separator_local_global';
 
 // Helper: get hostname without www.
 function getHostname(url) {
@@ -246,6 +247,18 @@ function createAllChildMenus() {
     }, function() {
       if (chrome.runtime.lastError) {
         // Menu may already exist
+      }
+    });
+
+    // [SEPARATOR] Divider between per-site and global settings
+    chrome.contextMenus.create({
+      id: MENU_ID_SEPARATOR,
+      parentId: MENU_ID,
+      type: 'separator',
+      contexts: ['page', 'selection', 'editable', 'frame']
+    }, function() {
+      if (chrome.runtime.lastError) {
+        // Separator may already exist
       }
     });
     

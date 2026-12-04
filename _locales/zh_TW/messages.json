@@ -36,7 +36,7 @@
     "message": "分享"
   },
   "copied_clean": {
-    "message": "已複製（已清理）！"
+    "message": "已複製為純文字！"
   },
   "copied_markdown": {
     "message": "已複製為 Markdown！"

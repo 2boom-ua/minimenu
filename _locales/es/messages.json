@@ -36,7 +36,7 @@
     "message": "Compartir"
   },
   "copied_clean": {
-    "message": "¡Copiado (limpio)!"
+    "message": "¡Copiado como texto sin formato!"
   },
   "copied_markdown": {
     "message": "¡Copiado como Markdown!"

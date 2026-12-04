@@ -32,10 +32,9 @@ const LAYOUT_KEY = 'horizontalLayout';
 const THEME_KEY = 'invertTheme';
 
 const ICON_PATH = 'icons/'
-const iconCache = {}; // [ADDED]
-let currentIconMode = 'light'; // [ADDED]
+const iconCache = {};
+let currentIconMode = 'light';
 
-// [ADDED]
 function preloadIcons() {
     const icons = ['copy.svg', 'cut.svg', 'paste.svg', 'search.svg', 'share.svg'];
     icons.forEach(function(iconName) {
@@ -67,7 +66,7 @@ function getLayoutFromStorage(callback) {
     });
 }
 
-// [ADDED] Listen for system theme changes
+// Listen for system theme changes
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function() {
     if (!isExtensionContextValid()) return;
     getSyncedValue(THEME_KEY, false).then(function(isInverted) {
@@ -340,14 +339,13 @@ function handleCutAction(event) {
     }
 
     if (active && typeof active.focus === 'function') {
-        active.focus();   // на випадок, якщо фокус злетів
+        active.focus();
     }
 
     let cut = false;
     try { cut = document.execCommand('cut'); } catch (e) {}
 
     if (!cut) {
-        // fallback: твій старий код
         if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
             const start = active.selectionStart || 0;
             const end = active.selectionEnd || 0;
@@ -382,27 +380,11 @@ function getSelectionHtml() {
     return div.innerHTML;
 }
 
-
-function execCopyText(text) {
-    let ok = false;
-    const handler = function(e) {
-        e.clipboardData.setData('text/plain', text);
-        e.preventDefault();
-    };
-    document.addEventListener('copy', handler, true);
-    try { ok = document.execCommand('copy'); } catch (e) {}
-    document.removeEventListener('copy', handler, true);
-    return ok;
-}
-
-// plainOverride === undefined -> копія як Ctrl+C; рядок -> тільки plain (clean/markdown)
 async function copyLikeCtrlC(plainOverride) {
     if (plainOverride === undefined) {
         try {
             if (document.execCommand('copy')) return true;
         } catch (e) {}
-    } else if (execCopyText(plainOverride)) {
-        return true;
     }
 
     const plain = plainOverride !== undefined
@@ -473,7 +455,7 @@ function handleCleanCopyAction() {
             selection.removeAllRanges();
         }
         if (!ok) return;
-        var message = getMessage('copied_clean') || 'Copied (clean)!';
+        var message = getMessage('copied_clean') || 'Copied as plain text!';
         showTooltip(message);
     });
 }
@@ -818,7 +800,7 @@ function injectStyles() {
 
         .text-mini-menu.horizontal .menu-btn {
             width: auto !important;
-            padding: 4px 10px !important;
+            padding: 8px 10px !important;
             gap: 8px !important;
         }
 
@@ -1108,7 +1090,7 @@ async function createPopup() {
         popup.classList.add('inverted');
     }
 
-    // [ADDED] Determine which icon color to use
+    // Determine which icon color to use
     const isDarkSystem = window.matchMedia('(prefers-color-scheme: dark)').matches;
     currentIconMode = (isDarkSystem && !isInverted) || (!isDarkSystem && isInverted) ? 'dark' : 'light';
 
@@ -1157,7 +1139,6 @@ async function createPopup() {
 
             copyBtn.addEventListener('click', function(e) {
                 e.stopPropagation();
-                //handleCopyAction();
             });
 
             copyBtn.addEventListener('mousedown', function(e) {
@@ -1225,7 +1206,6 @@ async function createPopup() {
 
             copyBtnDefault.addEventListener('click', function(e) {
                 e.stopPropagation();
-                //handleCopyAction();
             });
 
             copyBtnDefault.addEventListener('mousedown', function(e) {
@@ -1252,7 +1232,6 @@ async function createPopup() {
 
             copyBtnHover.addEventListener('click', function(e) {
                 e.stopPropagation();
-                //handleCopyAction();
             });
 
             copyBtnHover.addEventListener('mousedown', function(e) {
@@ -1316,7 +1295,6 @@ async function createPopup() {
 
             shareBtn.addEventListener('click', function(e) {
                 e.stopPropagation();
-                //handleShareAction();
             });
 
             shareBtn.addEventListener('mousedown', function(e) {
@@ -1342,7 +1320,6 @@ async function createPopup() {
 
             copyBtn.addEventListener('click', function(e) {
                 e.stopPropagation();
-                //handleCopyAction();
             });
 
             copyBtn.addEventListener('mousedown', function(e) {
@@ -1394,7 +1371,6 @@ async function createPopup() {
 
             shareBtnDefault.addEventListener('click', function(e) {
                 e.stopPropagation();
-                //handleShareAction();
             });
 
             shareBtnDefault.addEventListener('mousedown', function(e) {
@@ -1420,7 +1396,6 @@ async function createPopup() {
 
             shareBtnHover.addEventListener('click', function(e) {
                 e.stopPropagation();
-                //handleShareAction();
             });
 
             shareBtnHover.addEventListener('mousedown', function(e) {
@@ -1446,7 +1421,6 @@ async function createPopup() {
 
             copyBtnDefault.addEventListener('click', function(e) {
                 e.stopPropagation();
-                //handleCopyAction();
             });
 
             copyBtnDefault.addEventListener('mousedown', function(e) {
@@ -1473,7 +1447,6 @@ async function createPopup() {
 
             copyBtnHover.addEventListener('click', function(e) {
                 e.stopPropagation();
-                //handleCopyAction();
             });
 
             copyBtnHover.addEventListener('mousedown', function(e) {
@@ -1546,10 +1519,6 @@ function removePopup() {
         clearTimeout(popupTimer);
         popupTimer = null;
     }
-
-    //if (popup) {
-    //    popup.style.opacity = '0';
-    //}
 
     // Save position before destroying
     var savedPosition = lastPopupPosition;
@@ -1929,4 +1898,4 @@ getLayoutFromStorage(function(value) {
     setTimeout(notifyBackground, 100);
 });
 
-preloadIcons(); // [ADDED]
+preloadIcons();

@@ -36,7 +36,7 @@
     "message": "Поширити"
   },
   "copied_clean": {
-    "message": "Скопійовано (без форматування)!"
+    "message": "Скопійовано як простий текст!"
   },
   "copied_markdown": {
     "message": "Скопійовано як Markdown!"
@@ -46,5 +46,11 @@
   },
   "use_system_theme": {
     "message": "Використовувати системну тему"
+  },
+  "enable_compact": {
+    "message": "Увімкнути компактний режим"
+  },
+  "disable_compact": {
+    "message": "Вимкнути компактний режим"
   }
 }

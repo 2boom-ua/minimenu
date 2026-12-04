@@ -36,7 +36,7 @@
     "message": "Udostępnij"
   },
   "copied_clean": {
-    "message": "Skopiowano (czysty tekst)!"
+    "message": "Skopiowano jako zwykły tekst!"
   },
   "copied_markdown": {
     "message": "Skopiowano jako Markdown!"

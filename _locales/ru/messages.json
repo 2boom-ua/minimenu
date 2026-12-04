@@ -36,7 +36,7 @@
     "message": "Поделиться"
   },
   "copied_clean": {
-    "message": "Скопировано (без форматирования)!"
+    "message": "Скопировано как простой текст!"
   },
   "copied_markdown": {
     "message": "Скопировано как Markdown!"

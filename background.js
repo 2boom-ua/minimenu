@@ -466,7 +466,7 @@ chrome.runtime.onMessage.addListener(function(message, sender, sendResponse) {
       chrome.search.query({
         text: message.text,
         disposition: 'NEW_TAB'
-      }, function(result) {
+      }, function() {
         if (chrome.runtime.lastError) {
           // Search error
         }

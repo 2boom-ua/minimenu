@@ -2,6 +2,72 @@
 // Copyright 2boom, 2026
 
 let popup = null;
+let popupBox = null;
+let menuStyleText = '';
+
+const SHADOW_HOST_CSS = `
+    :host {
+        display: block !important;
+        position: fixed !important;
+        z-index: 2147483647 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        width: auto !important;
+        height: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        float: none !important;
+        transform: none !important;
+        filter: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        background: none !important;
+        box-shadow: none !important;
+        font: initial !important;
+        color: initial !important;
+        letter-spacing: normal !important;
+        word-spacing: normal !important;
+        text-align: left !important;
+        text-transform: none !important;
+        text-indent: 0 !important;
+        white-space: normal !important;
+        direction: ltr !important;
+    }
+    .text-mini-menu {
+        position: relative !important;
+    }
+`;
+
+// [SHADOW] tooltip
+const TOOLTIP_HOST_CSS = `
+    :host {
+        display: block !important;
+        position: static !important;
+        width: 0 !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        overflow: visible !important;
+        transform: none !important;
+        filter: none !important;
+        perspective: none !important;
+        contain: none !important;
+        will-change: auto !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        background: none !important;
+        box-shadow: none !important;
+        font: initial !important;
+        color: initial !important;
+        direction: ltr !important;
+    }
+`;
+
 let selectedText = '';
 let isClosing = false;
 let ignoreNextMouseUp = false;
@@ -72,9 +138,6 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fun
     getSyncedValue(THEME_KEY, false).then(function(isInverted) {
         const isDarkSystem = window.matchMedia('(prefers-color-scheme: dark)').matches;
         currentIconMode = (isDarkSystem && !isInverted) || (!isDarkSystem && isInverted) ? 'dark' : 'light';
-        
-        const oldStyle = document.getElementById('text-mini-menu-styles');
-        if (oldStyle) oldStyle.remove();
 
         if (popup) {
             removePopup();
@@ -500,7 +563,15 @@ async function showTooltip(message) {
         tooltip.style.transform = 'translate(-50%, -50%)';
     }
 
-    document.body.appendChild(tooltip);
+    // [SHADOW] host + shadow-root
+    injectStyles();
+    var tooltipHost = document.createElement('div');
+    var tooltipShadow = tooltipHost.attachShadow({ mode: 'closed' });
+    var tooltipStyle = document.createElement('style');
+    tooltipStyle.textContent = menuStyleText.replace(/:root/g, ':host') + TOOLTIP_HOST_CSS;
+    tooltipShadow.appendChild(tooltipStyle);
+    tooltipShadow.appendChild(tooltip);
+    document.body.appendChild(tooltipHost);
 
     requestAnimationFrame(function() {
         tooltip.style.opacity = '1';
@@ -509,8 +580,8 @@ async function showTooltip(message) {
     setTimeout(function() {
         tooltip.style.opacity = '0';
         setTimeout(function() {
-            if (tooltip.parentNode) {
-                tooltip.parentNode.removeChild(tooltip);
+            if (tooltipHost.parentNode) {          // [SHADOW]
+                tooltipHost.parentNode.removeChild(tooltipHost);
             }
         }, 200);
     }, 1500);
@@ -529,7 +600,7 @@ function handleSearchAction() {
     chrome.runtime.sendMessage({
         action: 'search_text',
         text: text
-    }, function(response) {});
+    });
 }
 
 function handleMarkdownCopyAction() {
@@ -590,6 +661,7 @@ function destroyPopup() {
         popup.remove();
         popup = null;
     }
+    popupBox = null;   // [SHADOW]
     popupBuiltForEditable = null;
     popupBuiltForHorizontal = null;
 }
@@ -608,17 +680,15 @@ function resetPopupTimer() {
 }
 
 function injectStyles() {
-    const styleId = 'text-mini-menu-styles';
-    if (document.getElementById(styleId)) {
+    if (menuStyleText) {
         return;
     }
 
-    const style = document.createElement('style');
-    style.id = styleId;
+    const style = document.createElement('style'); 
     style.textContent = `
     :root {
             --bg-popup: #ffffff;
-            --border-popup: #ececec;
+            --border-popup: #e3e3e3;
             --bg-btn-hover: #e5e5e5;
             --divider-color: #dcdcdc;
             --text-color: #242424;
@@ -627,7 +697,7 @@ function injectStyles() {
         @media (prefers-color-scheme: dark) {
             :root {
                 --bg-popup: #1f1f1f;
-                --border-popup: #262626;
+                --border-popup: #2e2e2e;
                 --bg-btn-hover: #404040;
                 --divider-color: #383838;
                 --text-color: #fafafa;
@@ -637,7 +707,7 @@ function injectStyles() {
         /* [ADDED] Inverted theme */
         #text-mini-menu.inverted {
             --bg-popup: #1f1f1f;
-            --border-popup: #262626;
+            --border-popup: #2e2e2e;
             --bg-btn-hover: #404040;
             --divider-color: #383838;
             --text-color: #fafafa;
@@ -646,7 +716,7 @@ function injectStyles() {
         @media (prefers-color-scheme: dark) {
             #text-mini-menu.inverted {
                 --bg-popup: #ffffff;
-                --border-popup: #ececec;
+                --border-popup: #e3e3e3;
                 --bg-btn-hover: #e5e5e5;
                 --divider-color: #dcdcdc;
                 --text-color: #242424;
@@ -762,7 +832,7 @@ function injectStyles() {
 
         .text-mini-menu:not(.horizontal) .menu-btn {
             gap: 12px !important;
-            padding: 8px 10px !important;
+            padding: 4px 10px !important;
             width: 100% !important;
         }
 
@@ -835,8 +905,8 @@ function injectStyles() {
         .text-mini-menu.horizontal .menu-divider {
             display: block !important;
         }
-    `;
-    document.head.appendChild(style);
+        `;
+    menuStyleText = style.textContent;   // [SHADOW]
 }
 
 function calculatePopupPosition(rects) {
@@ -1077,17 +1147,29 @@ async function createPopup() {
 
     injectStyles();
 
+    // [SHADOW] host + shadow-root
     popup = document.createElement('div');
     popup.id = 'text-mini-menu';
-    popup.className = 'text-mini-menu';
+
+    const shadow = popup.attachShadow({ mode: 'closed' });
+    const shadowStyle = document.createElement('style');
+    shadowStyle.textContent = menuStyleText
+        .replace(/:root/g, ':host')
+        .replace(/#text-mini-menu/g, '.text-mini-menu')
+        + SHADOW_HOST_CSS;
+    shadow.appendChild(shadowStyle);
+
+    popupBox = document.createElement('div');
+    popupBox.className = 'text-mini-menu';
+    shadow.appendChild(popupBox);
 
     if (isHorizontalLayout) {
-        popup.classList.add('horizontal');
+        popupBox.classList.add('horizontal');
     }
 
     const isInverted = await getSyncedValue(THEME_KEY, false);
     if (isInverted) {
-        popup.classList.add('inverted');
+        popupBox.classList.add('inverted');
     }
 
     // Determine which icon color to use
@@ -1484,10 +1566,10 @@ async function createPopup() {
     }
 
     if (isHorizontalLayout) {
-        popup.appendChild(defaultState);
+        popupBox.appendChild(defaultState);   // [SHADOW]
     } else {
-        popup.appendChild(defaultState);
-        popup.appendChild(hoverState);
+        popupBox.appendChild(defaultState);   // [SHADOW]
+        popupBox.appendChild(hoverState);     // [SHADOW]
     }
 
     popup.addEventListener('mouseenter', function() {
@@ -1716,7 +1798,7 @@ document.addEventListener('selectionchange', function() {
     }, 300);
 });
 
-document.addEventListener('mouseup', async function(e) {
+document.addEventListener('mouseup', async function() {
     if (!isExtensionContextValid()) return;
 
     if (clickOnSelectedText) {
@@ -1870,9 +1952,6 @@ chrome.storage.onChanged.addListener(function(changes, namespace) {
             getSyncedValue(THEME_KEY, false).then(function(isInverted) {
                 const isDarkSystem = window.matchMedia('(prefers-color-scheme: dark)').matches;
                 currentIconMode = (isDarkSystem && !isInverted) || (!isDarkSystem && isInverted) ? 'dark' : 'light';
-                
-                const oldStyle = document.getElementById('text-mini-menu-styles');
-                if (oldStyle) oldStyle.remove();
 
                 if (popup) {
                     removePopup();

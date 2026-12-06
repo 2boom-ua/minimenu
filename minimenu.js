@@ -273,6 +273,8 @@ function createLabeledButton(iconPath, altText, labelText) {
         letter-spacing: normal !important;
         text-transform: none !important;
         cursor: pointer !important;
+        position: relative !important;
+        top: var(--label-offset-y, 0px) !important;
     `;
     label.textContent = labelText;
 
@@ -855,6 +857,7 @@ function injectStyles() {
            ========================================= */
 
         .text-mini-menu.horizontal {
+            --label-offset-y: -1px;
             flex-direction: row !important;
             gap: 12px !important;
         }
@@ -869,9 +872,10 @@ function injectStyles() {
         }
 
         .text-mini-menu.horizontal .menu-btn {
+            flex-direction: row-reverse !important;
             width: auto !important;
-            padding: 8px 10px !important;
-            gap: 8px !important;
+            padding: 8px 8px !important;
+            gap: 10px !important;
         }
 
         .text-mini-menu.horizontal .default-state {
@@ -884,8 +888,8 @@ function injectStyles() {
 
         .text-mini-menu.horizontal .menu-icon,
         .text-mini-menu.horizontal .icon-wrapper {
-            width: 17px !important;
-            height: 17px !important;
+            width: 16px !important;
+            height: 16px !important;
         }
 
         /* =========================================

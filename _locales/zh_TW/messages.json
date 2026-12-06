@@ -46,5 +46,7 @@
   },
   "use_system_theme": {
     "message": "跟隨系統主題"
-  }  
+  },
+  "enable_compact": { "message": "精簡模式（僅圖示）" },
+  "disable_compact": { "message": "顯示標籤" }   
 }

@@ -52,5 +52,7 @@
   },
   "disable_compact": {
     "message": "Disable compact mode"
-  }
+  },
+  "enable_compact": { "message": "Compact mode (icons only)" },
+  "disable_compact": { "message": "Show labels" }
 }

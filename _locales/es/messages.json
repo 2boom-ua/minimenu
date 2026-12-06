@@ -46,5 +46,7 @@
   },
   "use_system_theme": {
     "message": "Tema del sistema"
-  }  
+  },
+  "enable_compact": { "message": "Modo compacto (solo iconos)" },
+  "disable_compact": { "message": "Mostrar etiquetas" } 
 }

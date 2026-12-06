@@ -52,5 +52,7 @@
   },
   "disable_compact": {
     "message": "Вимкнути компактний режим"
-  }
+  },
+  "enable_compact": { "message": "Компактний режим (лише іконки)" },
+  "disable_compact": { "message": "Показувати підписи" }
 }

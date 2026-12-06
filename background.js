@@ -15,6 +15,8 @@ const LAYOUT_KEY = 'horizontalLayout';
 const MENU_ID_THEME = 'toggle_theme';
 const THEME_KEY = 'invertTheme';
 const MENU_ID_SEPARATOR = 'separator_local_global';
+const MENU_ID_COMPACT = 'toggle_compact'; // [COMPACT]
+const COMPACT_KEY = 'compactMode';        // [COMPACT]
 
 // Helper: get hostname without www.
 function getHostname(url) {
@@ -198,6 +200,19 @@ function createOrUpdateThemeMenu() {
   });
 }
 
+// [COMPACT] Update compact-mode menu title
+function createOrUpdateCompactMenu() {
+  getSyncedValue(COMPACT_KEY, false).then(function(isCompact) {
+    const actionKey = isCompact ? 'disable_compact' : 'enable_compact';
+    const title = chrome.i18n.getMessage(actionKey) || (isCompact ? 'Show labels' : 'Compact mode (icons only)');
+    chrome.contextMenus.update(MENU_ID_COMPACT, { title: title }, function() {
+      if (chrome.runtime.lastError) {
+        // Menu may not exist yet
+      }
+    });
+  });
+}
+
 // Initialize menu when service worker starts
 function initializeMenu() {
   const parentTitle = chrome.i18n.getMessage('menu_title') || 'Text Mini Menu';
@@ -278,19 +293,51 @@ function createAllChildMenus() {
       });
     });
 
-    // [ADDED] Theme toggle menu
-    getSyncedValue(THEME_KEY, false).then(function(isInverted) {
-      const actionKey = isInverted ? 'use_system_theme' : 'invert_theme';
-      const title = chrome.i18n.getMessage(actionKey) || (isInverted ? 'Use system theme' : 'Invert theme');
+    // Layout → Compact → Theme: створюються послідовно, щоб порядок у меню був стабільним
+    getLayout(function(isHorizontal) {
+      const layoutKey = isHorizontal ? 'switch_vertical' : 'switch_horizontal';
+      const layoutTitle = chrome.i18n.getMessage(layoutKey) || (isHorizontal ? 'Switch to vertical layout' : 'Switch to horizontal layout');
       chrome.contextMenus.create({
-        id: MENU_ID_THEME,
+        id: MENU_ID_LAYOUT,
         parentId: MENU_ID,
-        title: title,
+        title: layoutTitle,
         contexts: ['page', 'selection', 'editable', 'frame']
       }, function() {
         if (chrome.runtime.lastError) {
           // Menu may already exist
         }
+
+        // [COMPACT] Compact mode menu
+        getSyncedValue(COMPACT_KEY, false).then(function(isCompact) {
+          const compactKey = isCompact ? 'disable_compact' : 'enable_compact';
+          const compactTitle = chrome.i18n.getMessage(compactKey) || (isCompact ? 'Show labels' : 'Compact mode (icons only)');
+          chrome.contextMenus.create({
+            id: MENU_ID_COMPACT,
+            parentId: MENU_ID,
+            title: compactTitle,
+            contexts: ['page', 'selection', 'editable', 'frame']
+          }, function() {
+            if (chrome.runtime.lastError) {
+              // Menu may already exist
+            }
+
+            // [ADDED] Theme toggle menu
+            getSyncedValue(THEME_KEY, false).then(function(isInverted) {
+              const themeKey = isInverted ? 'use_system_theme' : 'invert_theme';
+              const themeTitle = chrome.i18n.getMessage(themeKey) || (isInverted ? 'Use system theme' : 'Invert theme');
+              chrome.contextMenus.create({
+                id: MENU_ID_THEME,
+                parentId: MENU_ID,
+                title: themeTitle,
+                contexts: ['page', 'selection', 'editable', 'frame']
+              }, function() {
+                if (chrome.runtime.lastError) {
+                  // Menu may already exist
+                }
+              });
+            });
+          });
+        });
       });
     });
     
@@ -390,6 +437,16 @@ function handleMenuClick(info, tab) {
     });
     return;
   }
+  
+  // [COMPACT] Handle compact toggle
+  if (info.menuItemId === MENU_ID_COMPACT) {
+    getSyncedValue(COMPACT_KEY, false).then(function(isCompact) {
+      setSyncedValue(COMPACT_KEY, !isCompact).then(function() {
+        createOrUpdateCompactMenu();
+      });
+    });
+    return;
+  }
 }
 
 // Handle tab updates to refresh menu title
@@ -455,6 +512,10 @@ function handleStorageChanged(changes, namespace) {
     if (changes[THEME_KEY]) {
       createOrUpdateThemeMenu();
     }
+    // [COMPACT]
+    if (changes[COMPACT_KEY]) {
+      createOrUpdateCompactMenu();
+    }    
   }
 }
 

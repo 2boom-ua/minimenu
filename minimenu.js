@@ -96,6 +96,7 @@ const STORAGE_KEY = 'disabledSites';
 const EDITABLE_DISABLED_KEY = 'disabledEditableSites';
 const LAYOUT_KEY = 'horizontalLayout';
 const THEME_KEY = 'invertTheme';
+const COMPACT_KEY = 'compactMode'; // [COMPACT]
 
 const ICON_PATH = 'icons/'
 const iconCache = {};
@@ -257,7 +258,7 @@ function createLabeledButton(iconPath, altText, labelText) {
     label.className = 'btn-label';
     label.style.cssText = `
         all: initial !important;
-        display: inline !important;
+        display: var(--label-display, inline) !important;
         font-size: 14px !important;
         font-family: "Segoe UI Variable", "Segoe UI", sans-serif !important;
         font-weight: 400 !important;
@@ -806,6 +807,14 @@ function injectStyles() {
             max-width: none !important;
         }
 
+        /* [HOVER] Підкладка при наведенні для кнопок без підпису (createIconButton) */
+        .menu-btn:hover {
+            background-color: var(--bg-btn-hover) !important;
+        }
+            min-width: 0 !important;
+            max-width: none !important;
+        }
+
         .menu-state {
             display: flex !important;
         }
@@ -852,6 +861,19 @@ function injectStyles() {
             display: flex !important;
         }
 
+        /* [COMPACT] */
+        .text-mini-menu.compact {
+            --label-display: none;
+        }
+
+        .text-mini-menu.compact:not(.horizontal):hover .default-state {
+            display: flex !important;
+        }
+
+        .text-mini-menu.compact:not(.horizontal):hover .hover-state {
+            display: none !important;
+        }
+
         /* =========================================
            HORIZONTAL MODE
            ========================================= */
@@ -890,6 +912,20 @@ function injectStyles() {
         .text-mini-menu.horizontal .icon-wrapper {
             width: 16px !important;
             height: 16px !important;
+        }
+        
+        /* [COMPACT] */
+        .text-mini-menu.horizontal.compact .menu-icon,
+        .text-mini-menu.horizontal.compact .icon-wrapper {
+            width: 17px !important;
+            height: 17px !important;
+        }
+        
+        .text-mini-menu.horizontal.compact .menu-btn {
+            flex-direction: row-reverse !important;
+            width: auto !important;
+            padding: 8px 10px !important;
+            gap: 10px !important;
         }
 
         /* =========================================
@@ -1174,6 +1210,12 @@ async function createPopup() {
     const isInverted = await getSyncedValue(THEME_KEY, false);
     if (isInverted) {
         popupBox.classList.add('inverted');
+    }
+
+    // [COMPACT]
+    const isCompact = await getSyncedValue(COMPACT_KEY, false);
+    if (isCompact) {
+        popupBox.classList.add('compact');
     }
 
     // Determine which icon color to use
@@ -1949,6 +1991,13 @@ chrome.storage.onChanged.addListener(function(changes, namespace) {
         if (changes[LAYOUT_KEY]) {
             getLayoutFromStorage(function(value) {
                 isHorizontalLayout = value;
+            });
+        }
+
+        // [COMPACT]
+        if (changes[COMPACT_KEY]) {
+            getSyncedValue(COMPACT_KEY, false).then(function(isCompact) {
+                if (popupBox) popupBox.classList.toggle('compact', !!isCompact);
             });
         }
         

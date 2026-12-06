@@ -46,5 +46,7 @@
   },
   "use_system_theme": {
     "message": "Systemdesign verwenden"
-  }  
+  },
+  "enable_compact": { "message": "Kompaktmodus (nur Symbole)" },
+  "disable_compact": { "message": "Beschriftungen anzeigen" }
 }

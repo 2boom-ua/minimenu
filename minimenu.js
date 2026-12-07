@@ -186,6 +186,7 @@ function getIconUrl(iconName) {
 function createIconButton(iconPath, altText) {
     const button = document.createElement('button');
     button.className = 'menu-btn';
+    button.setAttribute('aria-label', altText); // [A11Y]
 
     const iconUrl = getIconUrl(iconPath);
     if (!iconUrl) {
@@ -204,7 +205,7 @@ function createIconButton(iconPath, altText) {
         color: var(--text-color) !important;
         cursor: pointer !important;
     `;
-    icon.setAttribute('aria-label', altText);
+    icon.setAttribute('aria-hidden', 'true'); // [A11Y]
 
     button.appendChild(icon);
 
@@ -217,6 +218,7 @@ function createLabeledButton(iconPath, altText, labelText) {
 
     const button = document.createElement('button');
     button.className = 'menu-btn';
+    button.setAttribute('aria-label', labelText || altText); // [A11Y]
 
     const iconUrl = getIconUrl(iconPath);
     if (!iconUrl) {
@@ -250,7 +252,7 @@ function createLabeledButton(iconPath, altText, labelText) {
         transform: translateZ(0) !important;
         cursor: pointer !important;
     `;
-    icon.setAttribute('aria-label', altText);
+    icon.setAttribute('aria-hidden', 'true'); // [A11Y]
 
     iconWrapper.appendChild(icon);
 

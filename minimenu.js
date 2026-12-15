@@ -809,12 +809,8 @@ function injectStyles() {
             max-width: none !important;
         }
 
-        /* [HOVER] Підкладка при наведенні для кнопок без підпису (createIconButton) */
         .menu-btn:hover {
             background-color: var(--bg-btn-hover) !important;
-        }
-            min-width: 0 !important;
-            max-width: none !important;
         }
 
         .menu-state {
@@ -902,14 +898,6 @@ function injectStyles() {
             gap: 10px !important;
         }
 
-        .text-mini-menu.horizontal .default-state {
-            display: flex !important;
-        }
-
-        .text-mini-menu.horizontal .hover-state {
-            display: none !important;
-        }
-
         .text-mini-menu.horizontal .menu-icon,
         .text-mini-menu.horizontal .icon-wrapper {
             width: 16px !important;
@@ -947,6 +935,16 @@ function injectStyles() {
         .text-mini-menu.horizontal .menu-divider {
             display: block !important;
         }
+
+        /* [ADDED] Hide dividers in compact horizontal mode */
+        .text-mini-menu.horizontal.compact .menu-divider {
+            display: none !important;
+        }
+        
+        /* [ADDED] Restore spacing between buttons in compact horizontal mode */
+        .text-mini-menu.horizontal.compact .menu-state {
+            gap: 4px !important;
+        }        
         `;
     menuStyleText = style.textContent;   // [SHADOW]
 }
@@ -1233,8 +1231,11 @@ async function createPopup() {
     const defaultState = document.createElement('div');
     defaultState.className = 'menu-state default-state';
 
-    const hoverState = document.createElement('div');
-    hoverState.className = 'menu-state hover-state';
+    let hoverState = null; // [CHANGED] created only for vertical layout
+    if (!isHorizontalLayout) { // [ADDED]
+        hoverState = document.createElement('div');
+        hoverState.className = 'menu-state hover-state';
+    } // [ADDED]
 
     const isEditable = isSelectionInEditable();
     popupBuiltForEditable = isEditable;

@@ -261,7 +261,7 @@ function createLabeledButton(iconPath, altText, labelText) {
     label.style.cssText = `
         all: initial !important;
         display: var(--label-display, inline) !important;
-        font-size: 14px !important;
+        font-size: var(--label-font-size, 14px) !important;
         font-family: "Segoe UI Variable", "Segoe UI", sans-serif !important;
         font-weight: 400 !important;
         color: var(--text-color) !important;
@@ -684,6 +684,7 @@ function resetPopupTimer() {
     }
 }
 
+// minimenu.js - function injectStyles (only CSS comments added)
 function injectStyles() {
     if (menuStyleText) {
         return;
@@ -691,6 +692,7 @@ function injectStyles() {
 
     const style = document.createElement('style'); 
     style.textContent = `
+    /* Default (light) theme colors */
     :root {
             --bg-popup: #ffffff;
             --border-popup: #e3e3e3;
@@ -699,6 +701,7 @@ function injectStyles() {
             --text-color: #242424;
         }
 
+        /* Dark system theme colors */
         @media (prefers-color-scheme: dark) {
             :root {
                 --bg-popup: #1f1f1f;
@@ -718,6 +721,7 @@ function injectStyles() {
             --text-color: #fafafa;
         }
 
+        /* Inverted theme in dark system mode (menu becomes light) */
         @media (prefers-color-scheme: dark) {
             #text-mini-menu.inverted {
                 --bg-popup: #ffffff;
@@ -735,6 +739,7 @@ function injectStyles() {
             --text-color: #fafafa;
         }
 
+        /* Tooltip inverted theme in dark system mode */
         @media (prefers-color-scheme: dark) {
             .copy-tooltip.inverted {
                 --bg-popup: #ffffff;
@@ -743,6 +748,7 @@ function injectStyles() {
             }
         }
 
+        /* Same box model for the menu and all its children */
         #text-mini-menu, #text-mini-menu * {
             box-sizing: border-box !important;
         }
@@ -751,6 +757,7 @@ function injectStyles() {
            BASE STYLES (Shared for both modes)
            ========================================= */
 
+        /* Popup container: fixed position, always on top */
         .text-mini-menu {
             position: fixed !important;
             display: flex !important;
@@ -769,6 +776,7 @@ function injectStyles() {
                         0 0 0 1px rgba(255, 255, 255, 0.1) !important;
         }
         
+        /* Popup shadow in dark system mode */
         @media (prefers-color-scheme: dark) {
             .text-mini-menu {
                 box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8),
@@ -780,6 +788,7 @@ function injectStyles() {
             }
         }
 
+        /* Wrapper around a button: rounded corners, smooth background, no shrinking */
         .menu-btn-wrapper {
             display: flex !important;
             align-items: center !important;
@@ -789,6 +798,7 @@ function injectStyles() {
             flex-shrink: 0 !important;
         }
 
+        /* Button reset: transparent, no border/outline, fixed height */
         .menu-btn {
             display: flex !important;
             align-items: center !important;
@@ -804,23 +814,28 @@ function injectStyles() {
             flex-shrink: 0 !important;
         }
 
+        /* No width limits for buttons */
         #text-mini-menu .menu-btn {
             min-width: 0 !important;
             max-width: none !important;
         }
 
+        /* Button hover background */
         .menu-btn:hover {
             background-color: var(--bg-btn-hover) !important;
         }
 
+        /* Base display for state containers */
         .menu-state {
             display: flex !important;
         }
 
+        /* Default state: icon-only buttons, visible by default */
         .default-state {
             display: flex !important;
         }
 
+        /* Hover state: buttons with labels, hidden by default */
         .hover-state {
             display: none !important;
         }
@@ -829,45 +844,54 @@ function injectStyles() {
            VERTICAL MODE (Default)
            ========================================= */
 
+        /* Vertical container: groups stacked in a column */
         .text-mini-menu:not(.horizontal) {
             flex-direction: column !important;
             gap: 12px !important;
         }
 
+        /* Vertical button list */
         .text-mini-menu:not(.horizontal) .menu-state {
             flex-direction: column !important;
             gap: 4px !important;
         }
 
+        /* Full-width vertical buttons */
         .text-mini-menu:not(.horizontal) .menu-btn {
             gap: 12px !important;
             padding: 4px 10px !important;
             width: 100% !important;
         }
 
+        /* Vertical icon size */
         .text-mini-menu:not(.horizontal) .menu-icon,
         .text-mini-menu:not(.horizontal) .icon-wrapper {
             width: 18px !important;
             height: 18px !important;
         }
 
+        /* On hover: hide the icon-only state */
         .text-mini-menu:not(.horizontal):hover .default-state {
             display: none !important;
         }
 
+        /* On hover: show the state with labels */
         .text-mini-menu:not(.horizontal):hover .hover-state {
             display: flex !important;
         }
 
         /* [COMPACT] */
+        /* Compact mode: hide button labels */
         .text-mini-menu.compact {
             --label-display: none;
         }
 
+        /* Compact vertical: keep the icon-only state on hover */
         .text-mini-menu.compact:not(.horizontal):hover .default-state {
             display: flex !important;
         }
 
+        /* Compact vertical: never show the labeled state on hover */
         .text-mini-menu.compact:not(.horizontal):hover .hover-state {
             display: none !important;
         }
@@ -875,22 +899,31 @@ function injectStyles() {
         /* =========================================
            HORIZONTAL MODE
            ========================================= */
+           
+        /* [ADDED] Label font size in horizontal mode */
+        .text-mini-menu.horizontal {
+            --label-font-size: 15.5px;
+        }
 
+        /* Horizontal container: row layout, label vertical offset variable */
         .text-mini-menu.horizontal {
             --label-offset-y: -1px;
             flex-direction: row !important;
             gap: 12px !important;
         }
 
+        /* Horizontal button row */
         .text-mini-menu.horizontal .menu-state {
             flex-direction: row !important;
             gap: 1px !important;
         }
 
+        /* Wrappers must not shrink in a row */
         .text-mini-menu.horizontal .menu-btn-wrapper {
             flex-shrink: 0 !important;
         }
 
+        /* Auto-width labeled buttons */
         .text-mini-menu.horizontal .menu-btn {
             flex-direction: row-reverse !important;
             width: auto !important;
@@ -898,19 +931,22 @@ function injectStyles() {
             gap: 10px !important;
         }
 
+        /* Horizontal icon size */
         .text-mini-menu.horizontal .menu-icon,
         .text-mini-menu.horizontal .icon-wrapper {
-            width: 16px !important;
-            height: 16px !important;
+            width: 17px !important;
+            height: 17px !important;
         }
         
         /* [COMPACT] */
+        /* Compact horizontal: slightly larger icons */
         .text-mini-menu.horizontal.compact .menu-icon,
         .text-mini-menu.horizontal.compact .icon-wrapper {
             width: 17px !important;
             height: 17px !important;
         }
         
+        /* Compact horizontal buttons: wider side padding */
         .text-mini-menu.horizontal.compact .menu-btn {
             flex-direction: row-reverse !important;
             width: auto !important;
@@ -922,6 +958,7 @@ function injectStyles() {
            DIVIDER (Horizontal mode only)
            ========================================= */
 
+        /* Divider: hidden by default */
         .menu-divider {
             display: none !important;
             width: 1px !important;
@@ -932,6 +969,7 @@ function injectStyles() {
             flex-shrink: 0 !important;
         }
 
+        /* Show dividers in horizontal mode */
         .text-mini-menu.horizontal .menu-divider {
             display: block !important;
         }

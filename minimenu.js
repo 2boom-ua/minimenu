@@ -261,7 +261,7 @@ function createLabeledButton(iconPath, altText, labelText) {
     label.style.cssText = `
         all: initial !important;
         display: var(--label-display, inline) !important;
-        font-size: var(--label-font-size, 14px) !important;
+        font-size: var(--label-font-size, 14.5px) !important;
         font-family: system-ui, "Segoe UI Variable", "Segoe UI", Roboto, sans-serif !important; /* [CHANGED] */
         font-weight: var(--label-font-weight, 400) !important; /* [CHANGED] */
         color: var(--text-color) !important;
@@ -901,7 +901,7 @@ function injectStyles() {
            
         /* [ADDED] Label font size in horizontal mode */
         .text-mini-menu.horizontal {
-            --label-font-size: 14px;
+            --label-font-size: 14.5px;
         }
 
         /* Horizontal container: row layout, label vertical offset variable */

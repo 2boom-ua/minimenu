@@ -14,19 +14,23 @@ A compact menu that appears when you select text on a webpage. It provides quick
 - **Search** selected text using the browser's default search engine.
 - **Share** selected text via native Web Share API (or copy as Markdown link `[text](url)` if Web Share is unavailable).
 - **Paste** clipboard content into active input field (available in INPUT, TEXTAREA, contenteditable).
+- **Paste on double-click** — double-click an empty input field to get a paste-only popup when the clipboard contains text.
 - **Cut** selected text from input field (available in INPUT, TEXTAREA, contenteditable). Uses the native cut command, so undo (Ctrl+Z) keeps working.
 - **Smart popup positioning** with multi-line selection support.
 - **Auto-reposition** on scroll and window resize.
 - **Automatic popup closing** after 10 seconds of inactivity.
+- **Closes when you type** — the popup disappears as soon as you start typing.
 - **Theme-aware** light/dark mode support.
-- **Invert theme** — manually toggle the menu's appearance between light and dark, overriding system preferences.
+- **Invert theme** — manually toggle the menu's appearance between light and dark, overriding system preferences. The change is applied immediately.
 - **Disable extension on specific domains** — disable the menu on specific sites via context menu.
 - **Disable in editable fields on specific domains** — turn off the menu inside input fields for a site while keeping it for regular text.
-- **Switch between vertical and horizontal menu layout** — choose your preferred popup style via context menu.
-- **Compact mode (icons only)** — hide text labels via context menu. In the horizontal layout the buttons show only icons; in the vertical layout the menu stays compact and no longer expands with labels on hover.
+- **Switch between vertical and horizontal menu layout** — choose your preferred popup style via context menu. The vertical layout shows icons and expands with text labels when you hover the menu; the horizontal layout shows icons with text labels in a single row, separated by dividers. The new layout is applied the next time the popup appears.
+- **Compact mode (icons only)** — hide text labels via context menu. In the horizontal layout the buttons show only icons and the dividers are hidden; in the vertical layout the menu stays compact and no longer expands with labels on hover. The change is applied to an open popup immediately.
 - **Long press on Copy button** — copies the selection as plain text: the same text as a regular copy, but with all formatting (links, bold, lists, colors) removed.
 - **Long press on Share button** — copies selected text as a Markdown link (`[text](url)`) to the clipboard.
+- **Confirmation toast** — a short notification appears after copying as plain text or as a Markdown link.
 - **Isolated from website styles** — the popup is rendered in a Shadow DOM, so a page's CSS cannot distort its size or appearance.
+- **Settings sync** — layout, compact mode, theme and disabled-sites lists are stored in your Chrome profile and sync across your devices (falls back to local storage if sync is unavailable).
 - **Localized interface** — available in 10 languages: English, Ukrainian, Russian, Polish, German, French, Spanish, Italian, Simplified Chinese, and Traditional Chinese.
 
 ## Supported content

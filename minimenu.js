@@ -228,7 +228,7 @@ function createLabeledButton(iconPath, altText, labelText) {
     const iconWrapper = document.createElement('span');
     iconWrapper.className = 'icon-wrapper';
     iconWrapper.style.cssText = `
-        display: inline-flex !important;
+        display: var(--icon-display, inline-flex) !important; /* [CHANGED] */
         align-items: center !important;
         justify-content: center !important;
         flex-shrink: 0 !important;
@@ -772,8 +772,7 @@ function injectStyles() {
 
         /* Inverted in light system mode (menu becomes dark) */
         .text-mini-menu.inverted {
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8),
-                        0 0 0 1px rgba(255, 255, 255, 0.1) !important;
+            box-shadow: 0 Xpx Xpx rgba(0, 0, 0, 0.4) !important;
         }
         
         /* Popup shadow in dark system mode */
@@ -902,7 +901,7 @@ function injectStyles() {
            
         /* [ADDED] Label font size in horizontal mode */
         .text-mini-menu.horizontal {
-            --label-font-size: 15.5px;
+            --label-font-size: 14px;
         }
 
         /* Horizontal container: row layout, label vertical offset variable */
@@ -911,6 +910,11 @@ function injectStyles() {
             flex-direction: row !important;
             gap: 12px !important;
         }
+        
+        /* [ADDED] Horizontal, not compact: hide icons (text only) */
+        .text-mini-menu.horizontal:not(.compact) {
+            --icon-display: none;
+        }        
 
         /* Horizontal button row */
         .text-mini-menu.horizontal .menu-state {
@@ -927,7 +931,7 @@ function injectStyles() {
         .text-mini-menu.horizontal .menu-btn {
             flex-direction: row-reverse !important;
             width: auto !important;
-            padding: 8px 8px !important;
+            padding: 12px 12px !important;
             gap: 10px !important;
         }
 
@@ -962,10 +966,10 @@ function injectStyles() {
         .menu-divider {
             display: none !important;
             width: 1px !important;
-            height: 16px !important;
+            height: 12px !important;
             align-self: center !important;
             background-color: var(--divider-color) !important;
-            margin: 0 2px !important;
+            margin: 0 3px !important;
             flex-shrink: 0 !important;
         }
 

@@ -262,7 +262,7 @@ function createLabeledButton(iconPath, altText, labelText) {
         all: initial !important;
         display: var(--label-display, inline) !important;
         font-size: var(--label-font-size, 14.5px) !important;
-        font-family: system-ui, "Segoe UI Variable", "Segoe UI", Roboto, sans-serif !important; /* [CHANGED] */
+        font-family: Tahoma, "Segoe UI Variable", "Segoe UI", sans-serif !important; /* [CHANGED] */
         font-weight: var(--label-font-weight, 400) !important; /* [CHANGED] */
         color: var(--text-color) !important;
         white-space: nowrap !important;
@@ -545,7 +545,7 @@ async function showTooltip(message) {
         border-radius: 10px !important;
         padding: 6px 10px !important;
         font-size: 14px !important;
-        font-family: system-ui, "Segoe UI Variable", "Segoe UI", Roboto, sans-serif !important; /* [CHANGED] */
+        font-family: Tahoma, "Segoe UI Variable", "Segoe UI", sans-serif !important; /* [CHANGED] */
         font-weight: 400 !important;
         line-height: 1.2 !important;
         white-space: nowrap !important;

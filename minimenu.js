@@ -772,7 +772,7 @@ function injectStyles() {
 
         /* Inverted in light system mode (menu becomes dark) */
         .text-mini-menu.inverted {
-            box-shadow: 0 Xpx Xpx rgba(0, 0, 0, 0.4) !important;
+            box-shadow: 0 Xpx Xpx rgba(0, 0, 0, 0.6) !important;
         }
         
         /* Popup shadow in dark system mode */

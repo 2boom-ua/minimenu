@@ -1175,6 +1175,9 @@ async function updateSelectionPopup() {
         }
     }
 
+    // Re-check after await: another call may have started creating the popup meanwhile
+    if (isCreatingPopup) return; // [ADDED]
+
     // If a popup already exists and was built for the same editable-state
     // and layout, the button set would come out identical — a full
     // destroy+recreate is unnecessary work (rebuilding every icon button)
@@ -2006,6 +2009,9 @@ document.addEventListener('dblclick', async function(e) {
         return;
     }
 
+    // Re-check after await: another call may have started creating the popup meanwhile
+    if (isCreatingPopup) return; // [ADDED]
+
     e.preventDefault();
 
     savedInputElement = target;
@@ -2014,11 +2020,17 @@ document.addEventListener('dblclick', async function(e) {
     lastSelectedText = '';
     selectedText = '';
 
-    if (popup) {
-        destroyPopup();
-    }
+    isCreatingPopup = true; // [ADDED]
 
-    await createPopup();
+    try { // [ADDED]
+        if (popup) {
+            destroyPopup();
+        }
+
+        await createPopup();
+    } finally { // [ADDED]
+        isCreatingPopup = false; // [ADDED]
+    } // [ADDED]
 });
 
 chrome.storage.onChanged.addListener(function(changes, namespace) {

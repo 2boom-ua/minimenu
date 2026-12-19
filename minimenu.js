@@ -706,7 +706,7 @@ function injectStyles() {
         @media (prefers-color-scheme: dark) {
             :root {
                 --bg-popup: #1f1f1f;
-                --border-popup: #2e2e2e;
+                --border-popup: #4a4a4a;
                 --bg-btn-hover: #404040;
                 --divider-color: #383838;
                 --text-color: #fafafa;
@@ -716,7 +716,7 @@ function injectStyles() {
         /* [ADDED] Inverted theme */
         #text-mini-menu.inverted {
             --bg-popup: #1f1f1f;
-            --border-popup: #2e2e2e;
+            --border-popup: #4a4a4a;
             --bg-btn-hover: #404040;
             --divider-color: #383838;
             --text-color: #fafafa;
@@ -736,7 +736,7 @@ function injectStyles() {
         /* [ADDED] Tooltip inverted theme */
         .copy-tooltip.inverted {
             --bg-popup: #1f1f1f;
-            --border-popup: #262626;
+            --border-popup: #4a4a4a; /* [CHANGED] */
             --text-color: #fafafa;
             --tooltip-shadow: 0 8px 16px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14); /* [ADDED] */
         }

@@ -554,7 +554,6 @@ async function showTooltip(message) {
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.17) !important;
         z-index: 2147483647 !important;
         pointer-events: none !important;
-        white-space: nowrap !important;
         opacity: 0 !important;
         transition: opacity 0.2s ease !important;
     `;
@@ -772,7 +771,7 @@ function injectStyles() {
 
         /* Inverted in light system mode (menu becomes dark) */
         .text-mini-menu.inverted {
-            box-shadow: 0 Xpx Xpx rgba(0, 0, 0, 0.40) !important;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.40) !important;
         }
         
         /* Popup shadow in dark system mode */

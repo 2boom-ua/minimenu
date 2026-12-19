@@ -551,7 +551,9 @@ async function showTooltip(message) {
         white-space: nowrap !important;
         box-sizing: border-box !important;
         color: var(--text-color) !important;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.17) !important;
+        box-shadow: var(--tooltip-shadow,
+            0 8px 16px rgba(0, 0, 0, 0.14),
+            0 0 2px rgba(0, 0, 0, 0.12)) !important; /* [CHANGED] */
         z-index: 2147483647 !important;
         pointer-events: none !important;
         opacity: 0 !important;
@@ -736,6 +738,14 @@ function injectStyles() {
             --bg-popup: #1f1f1f;
             --border-popup: #262626;
             --text-color: #fafafa;
+            --tooltip-shadow: 0 8px 16px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14); /* [ADDED] */
+        }
+
+        /* [ADDED] Tooltip shadow in dark system mode */
+        @media (prefers-color-scheme: dark) {
+            .copy-tooltip {
+                --tooltip-shadow: 0 8px 16px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
+            }
         }
 
         /* Tooltip inverted theme in dark system mode */
@@ -744,6 +754,7 @@ function injectStyles() {
                 --bg-popup: #ffffff;
                 --border-popup: #ececec;
                 --text-color: #242424;
+                --tooltip-shadow: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12); /* [ADDED] */
             }
         }
 
@@ -753,9 +764,9 @@ function injectStyles() {
         }
 
         /* =========================================
-           BASE STYLES (Shared for both modes)
-           ========================================= */
-
+        BASE STYLES (Shared for both modes)
+        ========================================= */
+        
         /* Popup container: fixed position, always on top */
         .text-mini-menu {
             position: fixed !important;
@@ -764,25 +775,33 @@ function injectStyles() {
             border: 1px solid var(--border-popup) !important;
             border-radius: 12px !important;
             padding: 4px 4px !important;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.20) !important;
+            box-shadow:
+                0 8px 16px rgba(0, 0, 0, 0.14),
+                0 0 2px rgba(0, 0, 0, 0.12) !important;
             z-index: 2147483647 !important;
             pointer-events: auto !important;
         }
-
+        
         /* Inverted in light system mode (menu becomes dark) */
         .text-mini-menu.inverted {
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.40) !important;
+            box-shadow:
+                0 8px 16px rgba(0, 0, 0, 0.28),
+                0 0 2px rgba(0, 0, 0, 0.14) !important;
         }
         
         /* Popup shadow in dark system mode */
         @media (prefers-color-scheme: dark) {
             .text-mini-menu {
-                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.8),
-                            0 0 0 1px rgba(255, 255, 255, 0.1) !important;
+                box-shadow:
+                    0 8px 16px rgba(0, 0, 0, 0.28),
+                    0 0 2px rgba(0, 0, 0, 0.14) !important;
             }
+        
             /* Inverted in dark system mode (menu becomes light) */
             .text-mini-menu.inverted {
-                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.20) !important;
+                box-shadow:
+                    0 8px 16px rgba(0, 0, 0, 0.14),
+                    0 0 2px rgba(0, 0, 0, 0.12) !important;
             }
         }
 
@@ -1090,41 +1109,28 @@ function getSelectionRects() {
 function positionPopup() {
     if (!isExtensionContextValid() || !popup) return;
 
-    // Use the click position only when there is no selection; otherwise position by the selection
-    if (savedMousePosition && !getSelectionRects()) { // [CHANGED]
-        const popupRect = popup.getBoundingClientRect();
-        if (!popupRect) return;
+    let rects = getSelectionRects(); // [CHANGED]
 
-        const popupWidth = popupRect.width;
-        const popupHeight = popupRect.height;
-        const gap = 2;
-        const padding = 5;
-        const viewportWidth = window.innerWidth;
-        const viewportHeight = window.innerHeight;
-
-        let top = savedMousePosition.y + gap + 12; // [CHANGED] shift down by 6px below the click point
-        let left = savedMousePosition.x - popupWidth / 2;
-
-        if (top + popupHeight > viewportHeight) {
-            top = savedMousePosition.y - popupHeight - gap;
+    // [ADDED] Empty field after dblclick: no selection, so use a zero-width rect at the start of the field
+    if (!rects && savedMousePosition && savedInputElement && savedInputElement.isConnected) {
+        const fieldRect = savedInputElement.getBoundingClientRect();
+        const fieldStyle = window.getComputedStyle(savedInputElement);
+        let lineHeight = parseFloat(fieldStyle.lineHeight);
+        if (isNaN(lineHeight)) {
+            lineHeight = (parseFloat(fieldStyle.fontSize) || 14) * 1.2;
         }
-        if (top < padding) {
-            top = padding;
-        }
-        if (left < padding) {
-            left = padding;
-        }
-        if (left + popupWidth > viewportWidth - padding) {
-            left = viewportWidth - popupWidth - padding;
-        }
-
-        popup.style.left = left + 'px';
-        popup.style.top = top + 'px';
-        popup.style.position = 'fixed';
-        return;
+        const startLeft = fieldRect.left + (parseFloat(fieldStyle.borderLeftWidth) || 0) + (parseFloat(fieldStyle.paddingLeft) || 0);
+        const startTop = fieldRect.top + (parseFloat(fieldStyle.borderTopWidth) || 0) + (parseFloat(fieldStyle.paddingTop) || 0);
+        rects = [{
+            top: startTop,
+            bottom: startTop + lineHeight,
+            left: startLeft,
+            right: startLeft,
+            width: 0,
+            height: lineHeight
+        }];
     }
 
-    const rects = getSelectionRects();
     if (!rects) {
         removePopup();
         return;

@@ -765,25 +765,25 @@ function injectStyles() {
             border: 1px solid var(--border-popup) !important;
             border-radius: 12px !important;
             padding: 4px 4px !important;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.30) !important;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.20) !important;
             z-index: 2147483647 !important;
             pointer-events: auto !important;
         }
 
         /* Inverted in light system mode (menu becomes dark) */
         .text-mini-menu.inverted {
-            box-shadow: 0 Xpx Xpx rgba(0, 0, 0, 0.6) !important;
+            box-shadow: 0 Xpx Xpx rgba(0, 0, 0, 0.40) !important;
         }
         
         /* Popup shadow in dark system mode */
         @media (prefers-color-scheme: dark) {
             .text-mini-menu {
-                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8),
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.8),
                             0 0 0 1px rgba(255, 255, 255, 0.1) !important;
             }
             /* Inverted in dark system mode (menu becomes light) */
             .text-mini-menu.inverted {
-                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.30) !important;
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.20) !important;
             }
         }
 
@@ -1091,7 +1091,8 @@ function getSelectionRects() {
 function positionPopup() {
     if (!isExtensionContextValid() || !popup) return;
 
-    if (savedMousePosition) {
+    // Use the click position only when there is no selection; otherwise position by the selection
+    if (savedMousePosition && !getSelectionRects()) { // [CHANGED]
         const popupRect = popup.getBoundingClientRect();
         if (!popupRect) return;
 
@@ -1102,7 +1103,7 @@ function positionPopup() {
         const viewportWidth = window.innerWidth;
         const viewportHeight = window.innerHeight;
 
-        let top = savedMousePosition.y + gap;
+        let top = savedMousePosition.y + gap + 12; // [CHANGED] shift down by 6px below the click point
         let left = savedMousePosition.x - popupWidth / 2;
 
         if (top + popupHeight > viewportHeight) {
@@ -1998,7 +1999,7 @@ document.addEventListener('dblclick', async function(e) {
     }
 
     const selection = window.getSelection();
-    const selText = selection ? selection.toString().trim() : '';
+    const selText = selection ? selection.toString() : ''; // [CHANGED] no trim: whitespace selection counts as a selection
 
     if (selText && selText.length > 0) {
         return;

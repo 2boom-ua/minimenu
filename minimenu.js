@@ -987,7 +987,7 @@ function injectStyles() {
             height: 12px !important;
             align-self: center !important;
             background-color: var(--divider-color) !important;
-            margin: 0 3px !important;
+            margin: 0 2px !important;
             flex-shrink: 0 !important;
         }
 
@@ -998,12 +998,12 @@ function injectStyles() {
 
         /* [ADDED] Hide dividers in compact horizontal mode */
         .text-mini-menu.horizontal.compact .menu-divider {
-            display: none !important;
+            display: block !important;
         }
         
         /* [ADDED] Restore spacing between buttons in compact horizontal mode */
         .text-mini-menu.horizontal.compact .menu-state {
-            gap: 4px !important;
+            gap: 2px !important;
         }        
         `;
     menuStyleText = style.textContent;   // [SHADOW]

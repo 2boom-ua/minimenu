@@ -14,7 +14,7 @@ A compact menu that appears when you select text on a webpage. It provides quick
 - **Search** selected text using the browser's default search engine.
 - **Share** selected text via native Web Share API (or copy as Markdown link `[text](url)` if Web Share is unavailable).
 - **Paste** clipboard content into active input field (available in INPUT, TEXTAREA, contenteditable).
-- **Paste on double-click** — double-click an empty input field to get the popup at the start of the field when the clipboard contains text.
+- **Paste on double-click** — double-click an empty input field to get the popup at the click point when the clipboard contains text.
 - **Cut** selected text from input field (available in INPUT, TEXTAREA, contenteditable). Uses the native cut command, so undo (Ctrl+Z) keeps working.
 - **Smart popup positioning** with multi-line selection support.
 - **Auto-reposition** on scroll and window resize.

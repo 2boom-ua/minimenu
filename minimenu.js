@@ -1319,6 +1319,14 @@ async function createPopup() {
             const pasteBtn = createLabeledButton(ICON_PATH + 'paste.svg', pasteLabel, pasteLabel);
             defaultState.appendChild(pasteBtn);
 
+            // No selection (empty field): keep only Paste
+            if (!selectedText) { // [ADDED]
+                cutBtn.remove(); // [ADDED]
+                divEditable1.remove(); // [ADDED]
+                copyBtn.remove(); // [ADDED]
+                divEditable2.remove(); // [ADDED]
+            } // [ADDED]
+
             cutBtn.addEventListener('mousedown', function(e) {
                 savedInputElement = document.activeElement;
                 e.preventDefault();
@@ -1378,6 +1386,14 @@ async function createPopup() {
 
             const pasteBtnHover = createLabeledButton(ICON_PATH + 'paste.svg', pasteLabel, pasteLabel);
             hoverState.appendChild(pasteBtnHover);
+
+            // No selection (empty field): keep only Paste
+            if (!selectedText) { // [ADDED]
+                cutBtnDefault.remove(); // [ADDED]
+                cutBtnHover.remove(); // [ADDED]
+                copyBtnDefault.remove(); // [ADDED]
+                copyBtnHover.remove(); // [ADDED]
+            } // [ADDED]
 
             cutBtnDefault.addEventListener('mousedown', function(e) {
                 savedInputElement = document.activeElement;
@@ -1771,8 +1787,12 @@ document.addEventListener('keydown', function(e) {
     }
 
     if (isPrintableKey(e)) {
-        e.preventDefault();
-        e.stopPropagation();
+        // Only typing keys are swallowed; navigation keys (Esc, Tab, arrows, Page/Home/End, Space) still reach the page
+        const swallow = (e.key.length === 1 && e.key !== ' ') || e.key === 'Backspace' || e.key === 'Delete'; // [ADDED]
+        if (swallow) { // [ADDED]
+            e.preventDefault();
+            e.stopPropagation();
+        } // [ADDED]
         removePopup();
     }
 }, true);

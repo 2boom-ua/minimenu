@@ -79,6 +79,7 @@ let selectionTimer = null;
 let lastSelectionChange = 0;
 let isMouseSelection = false;
 let isCreatingPopup = false;
+let popupGeneration = 0; // [ADDED] incremented on every createPopup() call and on removePopup()
 let lastClipboardText = '';
 let clipboardCheckTime = 0;
 const CLIPBOARD_CACHE_MS = 500;
@@ -332,8 +333,7 @@ async function getClipboardText() {
         return lastClipboardText;
     } catch {
         lastClipboardText = '';
-        clipboardCheckTime = now;
-        return '';
+        return ''; // [CHANGED] failure is not cached, the next call retries immediately
     }
 }
 
@@ -1217,15 +1217,20 @@ async function updateSelectionPopup() {
 async function createPopup() {
     if (!isExtensionContextValid()) return;
     if (isClosing) return;
+
+    // Newest call wins: an older call exits silently after any await
+    const generation = ++popupGeneration; // [ADDED]
     
     const hostname = getCurrentHostname();
     if (hostname) {
         const disabled = await getSyncedValue(STORAGE_KEY, []);
+        if (generation !== popupGeneration) return; // [ADDED]
         if (disabled && disabled.includes(hostname)) {
             return;
         }
         
         const editableDisabled = await getSyncedValue(EDITABLE_DISABLED_KEY, []);
+        if (generation !== popupGeneration) return; // [ADDED]
         if (editableDisabled && editableDisabled.includes(hostname) && isSelectionInEditable()) {
             return;
         }
@@ -1259,12 +1264,14 @@ async function createPopup() {
     }
 
     const isInverted = await getSyncedValue(THEME_KEY, false);
+    if (generation !== popupGeneration) return; // [ADDED]
     if (isInverted) {
         popupBox.classList.add('inverted');
     }
 
     // [COMPACT]
     const isCompact = await getSyncedValue(COMPACT_KEY, false);
+    if (generation !== popupGeneration) return; // [ADDED]
     if (isCompact) {
         popupBox.classList.add('compact');
     }
@@ -1696,6 +1703,7 @@ function removePopup() {
     if (isClosing) return;
 
     isClosing = true;
+    popupGeneration++; // [ADDED] cancel any popup creation still in progress
 
     if (popupTimer) {
         clearTimeout(popupTimer);
@@ -1794,6 +1802,9 @@ document.addEventListener('mousedown', function(e) {
     }
 
     isMouseSelection = true;
+
+    // Multi-click (double/triple): keep the popup, mouseup will update it for the new selection
+    if (e.detail >= 2) return; // [ADDED]
 
     if (isFocusInEditable()) {
         if (popup) {
@@ -2079,6 +2090,7 @@ chrome.storage.onChanged.addListener(function(changes, namespace) {
 });
 
 function notifyBackground() {
+    if (window !== window.top) return; // [ADDED] only the top frame notifies; background ignores other frames anyway
     const hostname = getCurrentHostname();
     if (hostname) {
         chrome.runtime.sendMessage({

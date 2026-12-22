@@ -857,8 +857,8 @@ function injectStyles() {
     /* Vertical icon size */
     .text-mini-menu:not(.horizontal) .menu-icon,
     .text-mini-menu:not(.horizontal) .icon-wrapper {
-        width: 18px !important;
-        height: 18px !important;
+        width: 17px !important;
+        height: 17px !important;
     }
 
     /* On hover: hide the icon-only state */

@@ -8,6 +8,12 @@ A compact menu that appears when you select text on a webpage. It provides quick
 
 ![Version](https://img.shields.io/badge/version-3.9-green.svg)
 
+
+<div align="center">  
+    <img src="https://github.com/2boom-ua/minimenu/blob/main/icons/minimenu.png?raw=true" alt="" width="400" height="257">
+</div>
+
+
 ## Features
 
 - **Copy** selected text to clipboard — works like Ctrl+C, so formatting (links, bold, lists) is preserved when pasting into rich-text editors.

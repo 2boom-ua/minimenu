@@ -691,321 +691,291 @@ function injectStyles() {
         return;
     }
 
-    const style = document.createElement('style'); 
+    const style = document.createElement('style');
     style.textContent = `
     /* Default (light) theme colors */
     :root {
-            --bg-popup: #ffffff;
-            --border-popup: #e3e3e3;
-            --bg-btn-hover: #e5e5e5;
-            --divider-color: #dcdcdc;
-            --text-color: #242424;
-        }
+        --bg-popup: #ffffff;
+        --border-popup: rgba(0, 0, 0, 0.08);
+        --bg-btn-hover: #e5e5e5;
+        --divider-color: rgba(0, 0, 0, 0.08);
+        --text-color: #242424;
+        --popup-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
+        --tooltip-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
+    }
 
-        /* Dark system theme colors */
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-popup: #1f1f1f;
-                --border-popup: #4a4a4a;
-                --bg-btn-hover: #404040;
-                --divider-color: #383838;
-                --text-color: #fafafa;
-            }
-        }
-
-        /* [ADDED] Inverted theme */
-        #text-mini-menu.inverted {
+    /* Dark system theme colors */
+    @media (prefers-color-scheme: dark) {
+        :root {
             --bg-popup: #1f1f1f;
-            --border-popup: #4a4a4a;
+            --border-popup: rgba(255, 255, 255, 0.12);
             --bg-btn-hover: #404040;
-            --divider-color: #383838;
+            --divider-color: rgba(255, 255, 255, 0.12);
             --text-color: #fafafa;
+            --popup-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
+            --tooltip-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
         }
+    }
 
-        /* Inverted theme in dark system mode (menu becomes light) */
-        @media (prefers-color-scheme: dark) {
-            #text-mini-menu.inverted {
-                --bg-popup: #ffffff;
-                --border-popup: #e3e3e3;
-                --bg-btn-hover: #e5e5e5;
-                --divider-color: #dcdcdc;
-                --text-color: #242424;
-            }
+    /* [ADDED] Inverted theme */
+    #text-mini-menu.inverted {
+        --bg-popup: #1f1f1f;
+        --border-popup: rgba(255, 255, 255, 0.12);
+        --bg-btn-hover: #404040;
+        --divider-color: rgba(255, 255, 255, 0.12);
+        --text-color: #fafafa;
+        --popup-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    /* Inverted theme in dark system mode (menu becomes light) */
+    @media (prefers-color-scheme: dark) {
+        #text-mini-menu.inverted {
+            --bg-popup: #ffffff;
+            --border-popup: rgba(0, 0, 0, 0.08);
+            --bg-btn-hover: #e5e5e5;
+            --divider-color: rgba(0, 0, 0, 0.08);
+            --text-color: #242424;
+            --popup-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
         }
-        
-        /* [ADDED] Tooltip inverted theme */
+    }
+
+    /* [ADDED] Tooltip inverted theme */
+    .copy-tooltip.inverted {
+        --bg-popup: #1f1f1f;
+        --border-popup: rgba(255, 255, 255, 0.12);
+        --text-color: #fafafa;
+        --tooltip-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    /* Tooltip inverted theme in dark system mode */
+    @media (prefers-color-scheme: dark) {
         .copy-tooltip.inverted {
-            --bg-popup: #1f1f1f;
-            --border-popup: #4a4a4a; /* [CHANGED] */
-            --text-color: #fafafa;
-            --tooltip-shadow: 0 8px 16px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14); /* [ADDED] */
+            --bg-popup: #ffffff;
+            --border-popup: rgba(0, 0, 0, 0.08);
+            --text-color: #242424;
+            --tooltip-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
         }
+    }
 
-        /* [ADDED] Tooltip shadow in dark system mode */
-        @media (prefers-color-scheme: dark) {
-            .copy-tooltip {
-                --tooltip-shadow: 0 8px 16px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
-            }
-        }
+    /* Same box model for the menu and all its children */
+    #text-mini-menu, #text-mini-menu * {
+        box-sizing: border-box !important;
+    }
 
-        /* Tooltip inverted theme in dark system mode */
-        @media (prefers-color-scheme: dark) {
-            .copy-tooltip.inverted {
-                --bg-popup: #ffffff;
-                --border-popup: #ececec;
-                --text-color: #242424;
-                --tooltip-shadow: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12); /* [ADDED] */
-            }
-        }
+    /* =========================================
+       BASE STYLES (Shared for both modes)
+    ========================================= */
 
-        /* Same box model for the menu and all its children */
-        #text-mini-menu, #text-mini-menu * {
-            box-sizing: border-box !important;
-        }
+    /* Popup container: fixed position, always on top */
+    .text-mini-menu {
+        position: fixed !important;
+        display: flex !important;
+        background: var(--bg-popup) !important;
+        border: 1px solid var(--border-popup) !important;
+        border-radius: 12px !important;
+        padding: 4px 4px !important;
+        box-shadow: var(--popup-shadow) !important;
+        z-index: 2147483647 !important;
+        pointer-events: auto !important;
+    }
 
-        /* =========================================
-        BASE STYLES (Shared for both modes)
-        ========================================= */
-        
-        /* Popup container: fixed position, always on top */
-        .text-mini-menu {
-            position: fixed !important;
-            display: flex !important;
-            background: var(--bg-popup) !important;
-            border: 1px solid var(--border-popup) !important;
-            border-radius: 12px !important;
-            padding: 4px 4px !important;
-            box-shadow:
-                0 8px 16px rgba(0, 0, 0, 0.14),
-                0 0 2px rgba(0, 0, 0, 0.12) !important;
-            z-index: 2147483647 !important;
-            pointer-events: auto !important;
-        }
-        
-        /* Inverted in light system mode (menu becomes dark) */
-        .text-mini-menu.inverted {
-            box-shadow:
-                0 8px 16px rgba(0, 0, 0, 0.28),
-                0 0 2px rgba(0, 0, 0, 0.14) !important;
-        }
-        
-        /* Popup shadow in dark system mode */
-        @media (prefers-color-scheme: dark) {
-            .text-mini-menu {
-                box-shadow:
-                    0 8px 16px rgba(0, 0, 0, 0.28),
-                    0 0 2px rgba(0, 0, 0, 0.14) !important;
-            }
-        
-            /* Inverted in dark system mode (menu becomes light) */
-            .text-mini-menu.inverted {
-                box-shadow:
-                    0 8px 16px rgba(0, 0, 0, 0.14),
-                    0 0 2px rgba(0, 0, 0, 0.12) !important;
-            }
-        }
+    /* Wrapper around a button: rounded corners, smooth background, no shrinking */
+    .menu-btn-wrapper {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        border-radius: 9px !important;
+        transition: background-color 120ms ease !important;
+        flex-shrink: 0 !important;
+    }
 
-        /* Wrapper around a button: rounded corners, smooth background, no shrinking */
-        .menu-btn-wrapper {
-            display: flex !important;
-            align-items: center !important;
-            justify-content: flex-start !important;
-            border-radius: 9px !important;
-            transition: background-color 120ms ease !important;
-            flex-shrink: 0 !important;
-        }
+    /* Button reset: transparent, no border/outline, fixed height */
+    .menu-btn {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        height: 30px !important;
+        margin: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 9px !important;
+        cursor: pointer !important;
+        outline: none !important;
+        box-shadow: none !important;
+        flex-shrink: 0 !important;
+    }
 
-        /* Button reset: transparent, no border/outline, fixed height */
-        .menu-btn {
-            display: flex !important;
-            align-items: center !important;
-            justify-content: flex-start !important;
-            height: 30px !important;
-            margin: 0 !important;
-            background: transparent !important;
-            border: none !important;
-            border-radius: 9px !important;
-            cursor: pointer !important;
-            outline: none !important;
-            box-shadow: none !important;
-            flex-shrink: 0 !important;
-        }
+    /* No width limits for buttons */
+    #text-mini-menu .menu-btn {
+        min-width: 0 !important;
+        max-width: none !important;
+    }
 
-        /* No width limits for buttons */
-        #text-mini-menu .menu-btn {
-            min-width: 0 !important;
-            max-width: none !important;
-        }
+    /* Button hover background */
+    .menu-btn:hover {
+        background-color: var(--bg-btn-hover) !important;
+    }
 
-        /* Button hover background */
-        .menu-btn:hover {
-            background-color: var(--bg-btn-hover) !important;
-        }
+    /* Base display for state containers */
+    .menu-state {
+        display: flex !important;
+    }
 
-        /* Base display for state containers */
-        .menu-state {
-            display: flex !important;
-        }
+    /* Default state: icon-only buttons, visible by default */
+    .default-state {
+        display: flex !important;
+    }
 
-        /* Default state: icon-only buttons, visible by default */
-        .default-state {
-            display: flex !important;
-        }
+    /* Hover state: buttons with labels, hidden by default */
+    .hover-state {
+        display: none !important;
+    }
 
-        /* Hover state: buttons with labels, hidden by default */
-        .hover-state {
-            display: none !important;
-        }
+    /* =========================================
+       VERTICAL MODE (Default)
+    ========================================= */
 
-        /* =========================================
-           VERTICAL MODE (Default)
-           ========================================= */
+    /* Vertical container: groups stacked in a column */
+    .text-mini-menu:not(.horizontal) {
+        flex-direction: column !important;
+        gap: 12px !important;
+    }
 
-        /* Vertical container: groups stacked in a column */
-        .text-mini-menu:not(.horizontal) {
-            flex-direction: column !important;
-            gap: 12px !important;
-        }
+    /* Vertical button list */
+    .text-mini-menu:not(.horizontal) .menu-state {
+        flex-direction: column !important;
+        gap: 4px !important;
+    }
 
-        /* Vertical button list */
-        .text-mini-menu:not(.horizontal) .menu-state {
-            flex-direction: column !important;
-            gap: 4px !important;
-        }
+    /* Full-width vertical buttons */
+    .text-mini-menu:not(.horizontal) .menu-btn {
+        gap: 12px !important;
+        padding: 4px 10px !important;
+        width: 100% !important;
+    }
 
-        /* Full-width vertical buttons */
-        .text-mini-menu:not(.horizontal) .menu-btn {
-            gap: 12px !important;
-            padding: 4px 10px !important;
-            width: 100% !important;
-        }
+    /* Vertical icon size */
+    .text-mini-menu:not(.horizontal) .menu-icon,
+    .text-mini-menu:not(.horizontal) .icon-wrapper {
+        width: 18px !important;
+        height: 18px !important;
+    }
 
-        /* Vertical icon size */
-        .text-mini-menu:not(.horizontal) .menu-icon,
-        .text-mini-menu:not(.horizontal) .icon-wrapper {
-            width: 18px !important;
-            height: 18px !important;
-        }
+    /* On hover: hide the icon-only state */
+    .text-mini-menu:not(.horizontal):hover .default-state {
+        display: none !important;
+    }
 
-        /* On hover: hide the icon-only state */
-        .text-mini-menu:not(.horizontal):hover .default-state {
-            display: none !important;
-        }
+    /* On hover: show the state with labels */
+    .text-mini-menu:not(.horizontal):hover .hover-state {
+        display: flex !important;
+    }
 
-        /* On hover: show the state with labels */
-        .text-mini-menu:not(.horizontal):hover .hover-state {
-            display: flex !important;
-        }
+    /* [COMPACT] */
+    /* Compact mode: hide button labels */
+    .text-mini-menu.compact {
+        --label-display: none;
+    }
 
-        /* [COMPACT] */
-        /* Compact mode: hide button labels */
-        .text-mini-menu.compact {
-            --label-display: none;
-        }
+    /* Compact vertical: keep the icon-only state on hover */
+    .text-mini-menu.compact:not(.horizontal):hover .default-state {
+        display: flex !important;
+    }
 
-        /* Compact vertical: keep the icon-only state on hover */
-        .text-mini-menu.compact:not(.horizontal):hover .default-state {
-            display: flex !important;
-        }
+    /* Compact vertical: never show the labeled state on hover */
+    .text-mini-menu.compact:not(.horizontal):hover .hover-state {
+        display: none !important;
+    }
 
-        /* Compact vertical: never show the labeled state on hover */
-        .text-mini-menu.compact:not(.horizontal):hover .hover-state {
-            display: none !important;
-        }
+    /* =========================================
+       HORIZONTAL MODE
+    ========================================= */
 
-        /* =========================================
-           HORIZONTAL MODE
-           ========================================= */
-           
-        /* [ADDED] Label font size in horizontal mode */
-        .text-mini-menu.horizontal {
-            --label-font-size: 14.5px;
-        }
+    /* [ADDED] Label font size in horizontal mode */
+    .text-mini-menu.horizontal {
+        --label-font-size: 14.5px;
+        --label-offset-y: -1px;
+        flex-direction: row !important;
+        gap: 12px !important;
+    }
 
-        /* Horizontal container: row layout, label vertical offset variable */
-        .text-mini-menu.horizontal {
-            --label-offset-y: -1px;
-            flex-direction: row !important;
-            gap: 12px !important;
-        }
-        
-        /* [ADDED] Horizontal, not compact: hide icons (text only) */
-        .text-mini-menu.horizontal:not(.compact) {
-            --icon-display: none;
-        }        
+    /* [ADDED] Horizontal, not compact: hide icons (text only) */
+    .text-mini-menu.horizontal:not(.compact) {
+        --icon-display: none;
+    }
 
-        /* Horizontal button row */
-        .text-mini-menu.horizontal .menu-state {
-            flex-direction: row !important;
-            gap: 1px !important;
-        }
+    /* Horizontal button row */
+    .text-mini-menu.horizontal .menu-state {
+        flex-direction: row !important;
+        gap: 1px !important;
+    }
 
-        /* Wrappers must not shrink in a row */
-        .text-mini-menu.horizontal .menu-btn-wrapper {
-            flex-shrink: 0 !important;
-        }
+    /* Wrappers must not shrink in a row */
+    .text-mini-menu.horizontal .menu-btn-wrapper {
+        flex-shrink: 0 !important;
+    }
 
-        /* Auto-width labeled buttons */
-        .text-mini-menu.horizontal .menu-btn {
-            flex-direction: row-reverse !important;
-            width: auto !important;
-            padding: 12px 12px !important;
-            gap: 10px !important;
-        }
+    /* Auto-width labeled buttons */
+    .text-mini-menu.horizontal .menu-btn {
+        flex-direction: row-reverse !important;
+        width: auto !important;
+        padding: 12px 12px !important;
+        gap: 10px !important;
+    }
 
-        /* Horizontal icon size */
-        .text-mini-menu.horizontal .menu-icon,
-        .text-mini-menu.horizontal .icon-wrapper {
-            width: 17px !important;
-            height: 17px !important;
-        }
-        
-        /* [COMPACT] */
-        /* Compact horizontal: slightly larger icons */
-        .text-mini-menu.horizontal.compact .menu-icon,
-        .text-mini-menu.horizontal.compact .icon-wrapper {
-            width: 17px !important;
-            height: 17px !important;
-        }
-        
-        /* Compact horizontal buttons: wider side padding */
-        .text-mini-menu.horizontal.compact .menu-btn {
-            flex-direction: row-reverse !important;
-            width: auto !important;
-            padding: 8px 10px !important;
-            gap: 10px !important;
-        }
+    /* Horizontal icon size */
+    .text-mini-menu.horizontal .menu-icon,
+    .text-mini-menu.horizontal .icon-wrapper {
+        width: 17px !important;
+        height: 17px !important;
+    }
 
-        /* =========================================
-           DIVIDER (Horizontal mode only)
-           ========================================= */
+    /* [COMPACT] */
+    /* Compact horizontal: slightly larger icons */
+    .text-mini-menu.horizontal.compact .menu-icon,
+    .text-mini-menu.horizontal.compact .icon-wrapper {
+        width: 17px !important;
+        height: 17px !important;
+    }
 
-        /* Divider: hidden by default */
-        .menu-divider {
-            display: none !important;
-            width: 1px !important;
-            height: 12px !important;
-            align-self: center !important;
-            background-color: var(--divider-color) !important;
-            margin: 0 2px !important;
-            flex-shrink: 0 !important;
-        }
+    /* Compact horizontal buttons: wider side padding */
+    .text-mini-menu.horizontal.compact .menu-btn {
+        flex-direction: row-reverse !important;
+        width: auto !important;
+        padding: 8px 10px !important;
+        gap: 10px !important;
+    }
 
-        /* Show dividers in horizontal mode */
-        .text-mini-menu.horizontal .menu-divider {
-            display: block !important;
-        }
+    /* =========================================
+       DIVIDER (Horizontal mode only)
+    ========================================= */
 
-        /* [ADDED] Hide dividers in compact horizontal mode */
-        .text-mini-menu.horizontal.compact .menu-divider {
-            display: block !important;
-        }
-        
-        /* [ADDED] Restore spacing between buttons in compact horizontal mode */
-        .text-mini-menu.horizontal.compact .menu-state {
-            gap: 2px !important;
-        }        
-        `;
+    /* Divider: hidden by default */
+    .menu-divider {
+        display: none !important;
+        width: 1px !important;
+        height: 12px !important;
+        align-self: center !important;
+        background-color: var(--divider-color) !important;
+        margin: 0 2px !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* Show dividers in horizontal mode */
+    .text-mini-menu.horizontal .menu-divider {
+        display: block !important;
+    }
+
+    /* [ADDED] Show dividers in compact horizontal mode */
+    .text-mini-menu.horizontal.compact .menu-divider {
+        display: block !important;
+    }
+
+    /* [ADDED] Restore spacing between buttons in compact horizontal mode */
+    .text-mini-menu.horizontal.compact .menu-state {
+        gap: 2px !important;
+    }
+    `;
     menuStyleText = style.textContent;   // [SHADOW]
 }
 

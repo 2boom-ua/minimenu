@@ -1024,8 +1024,23 @@ function calculatePopupPosition(rects) {
     const gap = 8;
     const padding = 5;
 
-    const firstCenterX = firstRect.left + firstRect.width / 2;
-    const lastCenterX = lastRect.left + lastRect.width / 2;
+    // Center of a whole visual line: merges rects of inline pieces (<strong>, <code>, <a>) that sit on the same line
+    const lineCenterX = function(startIndex, step) { // [ADDED]
+        const base = rects[startIndex]; // [ADDED]
+        let minLeft = base.left; // [ADDED]
+        let maxRight = base.right; // [ADDED]
+        for (let i = startIndex + step; i >= 0 && i < rects.length; i += step) { // [ADDED]
+            const r = rects[i]; // [ADDED]
+            const overlap = Math.min(r.bottom, base.bottom) - Math.max(r.top, base.top); // [ADDED]
+            if (overlap < Math.min(r.height, base.height) / 2) break; // [ADDED]
+            if (r.left < minLeft) minLeft = r.left; // [ADDED]
+            if (r.right > maxRight) maxRight = r.right; // [ADDED]
+        } // [ADDED]
+        return (minLeft + maxRight) / 2; // [ADDED]
+    }; // [ADDED]
+
+    const firstCenterX = lineCenterX(0, 1); // [CHANGED]
+    const lastCenterX = lineCenterX(rects.length - 1, -1); // [CHANGED]
     const avgCenterX = (firstCenterX + lastCenterX) / 2;
 
     // NOTE: all coordinates below are viewport-relative (like getClientRects()),
